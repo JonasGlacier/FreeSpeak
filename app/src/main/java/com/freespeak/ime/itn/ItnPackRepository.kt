@@ -39,6 +39,7 @@ class ItnPackRepository(context: Context) {
     private val operations = Mutex()
     private val client = OkHttpClient.Builder().connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS).callTimeout(10, TimeUnit.MINUTES).build()
+    private val catalogPacksByLanguage: Map<String, ItnPack>
     private val mutableState = MutableStateFlow(ItnPackState())
     val state = mutableState.asStateFlow()
 
@@ -50,7 +51,20 @@ class ItnPackRepository(context: Context) {
             if (!destination.exists() && backup.exists()) backup.renameTo(destination)
         }
         val catalog = context.assets.open("itn/catalog.json").bufferedReader().use { ItnPackCatalog.parse(it.readText()) }
+        catalogPacksByLanguage = catalog.packs.associateBy { it.language }
+        evictStalePacks()
         mutableState.value = ItnPackState(packs = catalog.packs, installed = installedPacks())
+    }
+
+    private fun evictStalePacks() = synchronized(diskLock) {
+        for ((language, expected) in catalogPacksByLanguage) {
+            val directory = File(root, language)
+            if (!directory.exists()) continue
+            val local = runCatching { ItnPackCatalog.parse(File(directory, "pack.json").readText()).packs.single() }.getOrNull()
+            if (local == null || local.engine != expected.engine || local.revision != expected.revision) {
+                directory.deleteRecursively()
+            }
+        }
     }
 
     private fun installedPacks() = ItnPackCatalog.languages.mapNotNull { language ->
@@ -58,11 +72,12 @@ class ItnPackRepository(context: Context) {
     }.toMap()
 
     fun <T> withInstalled(language: String, block: (ItnPack, File) -> T): T? = synchronized(diskLock) {
-        if (language !in ItnPackCatalog.languages) return@synchronized null
+        val expected = catalogPacksByLanguage[language] ?: return@synchronized null
         val directory = File(root, language)
         val pack = runCatching { ItnPackCatalog.parse(File(directory, "pack.json").readText()).packs.single() }.getOrNull()
             ?: return@synchronized null
-        if (pack.language != language || pack.files.any { File(directory, it.name).length() != it.bytes }) return@synchronized null
+        if (pack.language != language || pack.engine != expected.engine || pack.revision != expected.revision ||
+            pack.files.any { File(directory, it.name).length() != it.bytes }) return@synchronized null
         block(pack, directory)
     }
 

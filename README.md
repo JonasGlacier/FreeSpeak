@@ -50,12 +50,12 @@ FreeSpeakIME/
 
 Settings → **Number & text formatting** provides model-independent, offline
 inverse text normalization (ITN). Download a language pack and enable the toggle
-to format spoken numbers, dates, times, currency and measurements with full
-NVIDIA NeMo grammars. Choose a formatting language explicitly when the model
-does not report its output language. Coverage depends on the language grammar.
+to format spoken numbers, dates, times, currency and measurements offline
+(WeTextProcessing for Mandarin Chinese; NVIDIA NeMo for English, German, French,
+Spanish, Japanese, Russian and Portuguese).
 
 Eight language packs are listed in the app and downloaded on demand from the
-[NeMo pack release](https://github.com/JonasGlacier/FreeSpeak/releases/tag/nemo-itn-46033201756-1).
+[ITN pack release](https://github.com/JonasGlacier/FreeSpeak/releases/tag/nemo-itn-46116782750-1).
 See [pack export and publishing instructions](tools/nemo-itn-export/README.md).
 
 ### Building from Source
