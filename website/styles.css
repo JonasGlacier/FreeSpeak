@@ -24,9 +24,9 @@
   --nav-bg: rgba(0, 0, 0, 0.78);
 
   /* Typography */
-  --font-serif: "Instrument Serif", "Noto Serif SC", "Songti SC", Georgia, serif;
-  --font-sans: "Inter", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Space Mono", "Noto Sans SC", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radii & Spacing */
   --radius-card: 24px;
@@ -354,7 +354,7 @@ h3 em {
    ========================================================================== */
 
 .hero {
-  padding: 64px 0 56px;
+  padding: 44px 0 56px;
   position: relative;
 }
 
@@ -474,25 +474,29 @@ html[lang^="zh"] .hero-title {
 .phone-chassis {
   position: relative;
   z-index: 1;
-  width: 100%;
-  max-width: 332px;
+  width: 316px;
+  max-width: 100%;
   border-radius: 42px;
   padding: 10px;
   background: linear-gradient(155deg, #2d2d2d 0%, #111111 48%, #262626 100%);
   border: 1px solid #3f3f3f;
   box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68);
+  overflow: hidden;
 }
 
 [data-theme="light"] .phone-chassis {
-  background: linear-gradient(155deg, #2b2b2b 0%, #141414 52%, #292929 100%);
-  border-color: #3a3a3a;
-  box-shadow: 0 26px 60px rgba(0, 0, 0, 0.22);
+  background: linear-gradient(155deg, #ffffff 0%, #e2e2e2 52%, #f4f4f4 100%);
+  border-color: #c6c6c6;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14);
 }
 
 .phone-screen-video {
   position: relative;
+  width: 100%;
   border-radius: 32px;
   overflow: hidden;
+  clip-path: inset(0 round 32px);
+  border: 1px solid rgba(0, 0, 0, 0.12);
   background: #ffffff;
   aspect-ratio: 720 / 1594;
   line-height: 0;
@@ -500,9 +504,11 @@ html[lang^="zh"] .hero-title {
 
 .phone-screen-video video {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 100% !important;
   object-fit: cover;
+  border-radius: 32px;
 }
 
 .phone-caption {
