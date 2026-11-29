@@ -16,6 +16,9 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
+        buildConfigField("String", "VENDOR", "\"RossemLab\"")
+        buildConfigField("String", "BRAND_ID", "\"com.rossemlab.freespeak\"")
+
         ndk {
             abiFilters += listOf("arm64-v8a")
         }

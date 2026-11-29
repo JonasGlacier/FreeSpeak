@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
     }
 
     companion object {
-        const val EXTRA_TAB = "com.freespeak.ime.extra.TAB"
+        const val EXTRA_TAB = "com.rossemlab.freespeak.extra.TAB"
     }
 }
 

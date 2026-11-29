@@ -20,7 +20,7 @@ import kotlinx.serialization.json.Json
 import java.util.Locale
 import com.freespeak.ime.text.ChineseOutputMode
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "freespeak_prefs")
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "rossemlab_freespeak_prefs")
 
 enum class RecordInteractionMode(
     @get:StringRes val shortTitleRes: Int,
