@@ -83,6 +83,7 @@
     <string name="ime_cd_quick_mode_emoji">이모지 바로 전환</string>
     <string name="ime_cd_quick_mode_number">숫자 및 수학 기호 바로 전환</string>
     <string name="ime_cd_quick_mode_punct">문장부호 바로 전환</string>
+    <string name="ime_cd_paste">클립보드 붙여넣기</string>
 
     <string name="status_idle_hybrid">탭하거나 길게 눌러 말하기</string>
     <string name="status_idle_tap">탭하여 말하기</string>

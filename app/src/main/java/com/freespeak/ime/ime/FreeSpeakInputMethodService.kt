@@ -2,6 +2,8 @@ package com.freespeak.ime.ime
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -66,6 +68,8 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private lateinit var audioRecorder: AudioRecorder
+    private var clipboardManager: ClipboardManager? = null
+    private var knownEmptyPrimaryClip = false
     private var currentSettings = UserSettings()
 
     // Views
@@ -78,6 +82,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private var btnUndo: ImageButton? = null
     private var btnRedo: ImageButton? = null
     private var btnSettings: ImageButton? = null
+    private var btnPaste: ImageButton? = null
     private var btnQuickMode: ImageButton? = null
     private var btnTargetIme: ImageButton? = null
     private var btnCancelRecording: ImageButton? = null
@@ -86,9 +91,14 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private var micAnimator: ValueAnimator? = null
     private var activePalette: ImePanelPalette? = null
 
-    // Undo / redo of text that was inserted by speech recognition
-    private val undoStack = ArrayDeque<String>()
-    private val redoStack = ArrayDeque<String>()
+    private data class UndoEntry(
+        val insertedText: String,
+        val replacedText: String = "",
+    )
+
+    // Undo / redo of text inserted by speech recognition or clipboard paste
+    private val undoStack = ArrayDeque<UndoEntry>()
+    private val redoStack = ArrayDeque<UndoEntry>()
     private var lastTextUsesCjk: Boolean? = null
     private val quickBarController = QuickInputBarController()
     private var pendingResetQuickBarScroll = true
@@ -96,6 +106,11 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private var waveformView: VoiceWaveformView? = null
     private var btnMic: ImageButton? = null
     private var btnEnter: TextView? = null
+
+    private val clipboardChangedListener = ClipboardManager.OnPrimaryClipChangedListener {
+        knownEmptyPrimaryClip = false
+        updatePanelMode(animate = false)
+    }
 
     // Touch / Recording state
     private var isTapSessionRecording = false
@@ -126,6 +141,9 @@ class FreeSpeakInputMethodService : InputMethodService() {
     override fun onCreate() {
         super.onCreate()
         audioRecorder = AudioRecorder(this)
+        clipboardManager = (getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.also { cm ->
+            runCatching { cm.addPrimaryClipChangedListener(clipboardChangedListener) }
+        }
 
         serviceScope.launch {
             app.preferencesRepository.settingsFlow.collect { settings ->
@@ -172,6 +190,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
         btnUndo = view.findViewById(R.id.btnUndo)
         btnRedo = view.findViewById(R.id.btnRedo)
         btnSettings = view.findViewById(R.id.btnOpenSettings)
+        btnPaste = view.findViewById(R.id.btnPaste)
         btnQuickMode = view.findViewById(R.id.btnQuickMode)
         btnTargetIme = view.findViewById(R.id.btnTargetIme)
         btnCancelRecording = view.findViewById(R.id.btnCancelRecording)
@@ -181,6 +200,11 @@ class FreeSpeakInputMethodService : InputMethodService() {
         waveformView = view.findViewById(R.id.waveformView)
         btnMic = view.findViewById(R.id.btnMic)
         btnEnter = view.findViewById(R.id.btnEnter)
+
+        btnPaste?.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            performPasteFromClipboard()
+        }
 
         btnQuickMode?.setOnClickListener { v ->
             v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
@@ -313,7 +337,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
         }
 
         val roundFgTint = ColorStateList.valueOf(palette.roundKeyFg)
-        listOfNotNull(btnUndo, btnRedo, btnSettings, btnQuickMode, btnTargetIme, btnCancelRecording).forEach { btn ->
+        listOfNotNull(btnUndo, btnRedo, btnSettings, btnPaste, btnQuickMode, btnTargetIme, btnCancelRecording).forEach { btn ->
             btn.background = ImePanelTheme.ovalKeyDrawable(palette.roundKeyBg, palette.keyRipple)
             ImageViewCompat.setImageTintList(btn, roundFgTint)
         }
@@ -355,6 +379,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        knownEmptyPrimaryClip = false
         applyPanelTheme()
         updateEnterKeyLabel(info)
         val shouldScrollEnd = pendingResetQuickBarScroll && !restarting
@@ -369,6 +394,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
     override fun onWindowShown() {
         super.onWindowShown()
         applyNavBarIconTint()
+        updatePanelMode(animate = false)
         // The input view is reused across editors and IME switches; refresh after the window
         // is visible so we do not retain the previous window's inset/measurement state.
         imeRoot?.let { root ->
@@ -403,6 +429,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
     }
 
     override fun onDestroy() {
+        runCatching { clipboardManager?.removePrimaryClipChangedListener(clipboardChangedListener) }
         mainHandler.removeCallbacksAndMessages(null)
         audioRecorder.release()
         serviceScope.cancel()
@@ -584,8 +611,10 @@ class FreeSpeakInputMethodService : InputMethodService() {
                         lastTextUsesCjk = text.any { it in '\u3000'..'\u9FFF' }
                         updateToolbarAndPunctuation()
                         val commitStr = if (shouldAppendTrailingSpace(text, modelOpts.language)) "$text " else text
-                        currentInputConnection?.commitText(commitStr, 1)
-                        pushUndo(commitStr)
+                        val ic = currentInputConnection
+                        val replaced = ic?.getSelectedText(0)?.toString().orEmpty()
+                        ic?.commitText(commitStr, 1)
+                        pushUndo(commitStr, replaced)
                         val donePrefix = getString(R.string.status_done_latency, res.inferenceTimeMs)
                         tvStatus?.text = if (res.outputLimited) getString(R.string.status_output_limited)
                             else "$donePrefix · ${defaultIdleHint(currentSettings.interactionMode)}"
@@ -731,23 +760,60 @@ class FreeSpeakInputMethodService : InputMethodService() {
         return imm.enabledInputMethodList.any { it.id == id }
     }
 
+    private fun hasPasteableClip(): Boolean {
+        if (knownEmptyPrimaryClip) return false
+        val cm = clipboardManager ?: return false
+        return runCatching {
+            if (!cm.hasPrimaryClip()) return@runCatching false
+            val desc = cm.primaryClipDescription ?: return@runCatching false
+            desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_PLAIN) ||
+                desc.hasMimeType(ClipDescription.MIMETYPE_TEXT_HTML) ||
+                desc.hasMimeType("text/*")
+        }.getOrDefault(false)
+    }
+
     /** Shows the idle panel or the focused recording panel, and refreshes conditional buttons. */
     private fun updatePanelMode(animate: Boolean = true) {
         val recording = isRecordingUi
         val idleVis = if (recording) View.GONE else View.VISIBLE
+        val undoVisible = !recording && undoStack.isNotEmpty()
+        val redoVisible = !recording && redoStack.isNotEmpty()
         val targetImeVisible = !recording && hasTargetIme()
+        val quickModeTopDp = if (targetImeVisible) SIDE_COL_MIDDLE_TOP_DP else SIDE_COL_BOTTOM_TOP_DP
+        val pasteTopDp = quickModeTopDp - SIDE_COL_STEP_DP
+        val redoTopDp = if (undoVisible) SIDE_COL_MIDDLE_TOP_DP - SIDE_COL_STEP_DP else SIDE_COL_MIDDLE_TOP_DP
+        val density = resources.displayMetrics.density
+
         quickBarScroll?.visibility = idleVis
         tvStatus?.visibility = idleVis
         bottomRow?.visibility = idleVis
         btnSettings?.visibility = idleVis
-        btnUndo?.visibility = if (!recording && undoStack.isNotEmpty()) View.VISIBLE else View.GONE
-        btnRedo?.visibility = if (!recording && redoStack.isNotEmpty()) View.VISIBLE else View.GONE
+        btnUndo?.visibility = if (undoVisible) View.VISIBLE else View.GONE
+        btnRedo?.apply {
+            visibility = if (redoVisible) View.VISIBLE else View.GONE
+            (layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                val desiredTopPx = (redoTopDp * density).roundToInt()
+                if (lp.topMargin != desiredTopPx) {
+                    lp.topMargin = desiredTopPx
+                    layoutParams = lp
+                }
+            }
+        }
         btnTargetIme?.visibility = if (targetImeVisible) View.VISIBLE else View.GONE
         btnQuickMode?.apply {
             visibility = idleVis
             (layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
-                val topDp = if (targetImeVisible) QUICK_MODE_ABOVE_IME_TOP_DP else QUICK_MODE_BOTTOM_TOP_DP
-                val desiredTopPx = (topDp * resources.displayMetrics.density).roundToInt()
+                val desiredTopPx = (quickModeTopDp * density).roundToInt()
+                if (lp.topMargin != desiredTopPx) {
+                    lp.topMargin = desiredTopPx
+                    layoutParams = lp
+                }
+            }
+        }
+        btnPaste?.apply {
+            visibility = if (!recording && hasPasteableClip()) View.VISIBLE else View.GONE
+            (layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                val desiredTopPx = (pasteTopDp * density).roundToInt()
                 if (lp.topMargin != desiredTopPx) {
                     lp.topMargin = desiredTopPx
                     layoutParams = lp
@@ -787,8 +853,36 @@ class FreeSpeakInputMethodService : InputMethodService() {
         }
     }
 
-    private fun pushUndo(text: String) {
-        undoStack.addLast(text)
+    private fun performPasteFromClipboard() {
+        val ic = currentInputConnection ?: return
+        val clip = runCatching { clipboardManager?.primaryClip }.getOrNull()
+        if (clip == null || clip.itemCount == 0) {
+            knownEmptyPrimaryClip = true
+            updatePanelMode(animate = false)
+            return
+        }
+        val rawText = (0 until clip.itemCount)
+            .firstNotNullOfOrNull { idx ->
+                val item = clip.getItemAt(idx)
+                (item?.text?.toString() ?: item?.coerceToText(this)?.toString())
+                    ?.takeIf { it.isNotEmpty() }
+            }
+            .orEmpty()
+        val pasteText = rawText.replace("\r\n", "\n").replace('\r', '\n')
+        if (pasteText.isEmpty()) {
+            knownEmptyPrimaryClip = true
+            updatePanelMode(animate = false)
+            return
+        }
+        val replaced = ic.getSelectedText(0)?.toString().orEmpty()
+        ic.beginBatchEdit()
+        ic.commitText(pasteText, 1)
+        ic.endBatchEdit()
+        pushUndo(pasteText, replaced)
+    }
+
+    private fun pushUndo(insertedText: String, replacedText: String = "") {
+        undoStack.addLast(UndoEntry(insertedText = insertedText, replacedText = replacedText))
         while (undoStack.size > MAX_UNDO) undoStack.removeFirst()
         redoStack.clear()
         updatePanelMode(animate = false)
@@ -802,26 +896,45 @@ class FreeSpeakInputMethodService : InputMethodService() {
     }
 
     private fun performUndo() {
-        val text = undoStack.lastOrNull() ?: return
+        val entry = undoStack.lastOrNull() ?: return
         val ic = currentInputConnection ?: return
-        val before = ic.getTextBeforeCursor(text.length, 0)?.toString()
-        if (before != text || !ic.getSelectedText(0).isNullOrEmpty()) {
+        val before = ic.getTextBeforeCursor(entry.insertedText.length, 0)?.toString()
+        val matchesInserted = before == entry.insertedText ||
+            (before != null && before.length >= 512 && entry.insertedText.endsWith(before))
+        if (!matchesInserted || !ic.getSelectedText(0).isNullOrEmpty()) {
             // The cursor moved or the text was edited elsewhere: history is stale.
             clearUndoHistory()
             return
         }
-        ic.deleteSurroundingText(text.length, 0)
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(entry.insertedText.length, 0)
+        if (entry.replacedText.isNotEmpty()) {
+            ic.commitText(entry.replacedText, 1)
+        }
+        ic.endBatchEdit()
         undoStack.removeLast()
-        redoStack.addLast(text)
+        redoStack.addLast(entry)
         updatePanelMode(animate = false)
     }
 
     private fun performRedo() {
-        val text = redoStack.lastOrNull() ?: return
+        val entry = redoStack.lastOrNull() ?: return
         val ic = currentInputConnection ?: return
-        ic.commitText(text, 1)
+        if (entry.replacedText.isNotEmpty()) {
+            val before = ic.getTextBeforeCursor(entry.replacedText.length, 0)?.toString()
+            if (before != entry.replacedText || !ic.getSelectedText(0).isNullOrEmpty()) {
+                clearUndoHistory()
+                return
+            }
+            ic.beginBatchEdit()
+            ic.deleteSurroundingText(entry.replacedText.length, 0)
+            ic.commitText(entry.insertedText, 1)
+            ic.endBatchEdit()
+        } else {
+            ic.commitText(entry.insertedText, 1)
+        }
         redoStack.removeLast()
-        undoStack.addLast(text)
+        undoStack.addLast(entry)
         updatePanelMode(animate = false)
     }
 
@@ -931,7 +1044,8 @@ class FreeSpeakInputMethodService : InputMethodService() {
         private const val MIC_CIRCLE_DP = 164
         private const val MIC_CENTER_DP = 104f
         private const val QUICK_BAR_ITEM_WIDTH_DP = 38f
-        private const val QUICK_MODE_ABOVE_IME_TOP_DP = 116f
-        private const val QUICK_MODE_BOTTOM_TOP_DP = 160f
+        private const val SIDE_COL_MIDDLE_TOP_DP = 116f
+        private const val SIDE_COL_BOTTOM_TOP_DP = 160f
+        private const val SIDE_COL_STEP_DP = 44f
     }
 }

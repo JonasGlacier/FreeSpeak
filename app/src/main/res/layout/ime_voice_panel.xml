@@ -88,6 +88,18 @@
 
             <!-- Right column -->
             <ImageButton
+                android:id="@+id/btnPaste"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="72dp"
+                android:background="@drawable/bg_ime_round"
+                android:contentDescription="@string/ime_cd_paste"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_paste"
+                android:visibility="gone" />
+
+            <ImageButton
                 android:id="@+id/btnQuickMode"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
