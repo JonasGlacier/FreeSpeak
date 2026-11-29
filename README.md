@@ -26,6 +26,7 @@ FreeSpeak IME has modern compact ASR models. These models run on your phone, off
 - **Speech Translation**: **Canary** series models natively support speech translation for over 30 European languages. `Qwen3-ASR-0.6B` also supports translation, simply set the language to the target language.
 - **Number Formatting**: Automatically formats spoken numbers, percentages, dates, times, currency and units across every ASR engine.
 - **Smart VAD Silence Filtering**: Built-in Silero VAD v5 filters leading/trailing dead air and compresses long silent pauses to prevent hallucinations and save CPU—without chopping your speech into fragmented segments.
+- **Multi-Mode Quick Input Bar & Clipboard Paste**: Scrollable top bar cycling across curated **Punctuation**, **Emoji**, and **Numbers & Math** modes, with automatic full/half-width punctuation switching, smart opening/closing paired punctuation toggling (e.g., `( )`, `< >`), and one-tap undoable clipboard paste.
 - **Lightweight by Design**:  Pure-voice native XML + Canvas IME panel for low UI overhead; model loading and inference costs vary by device. Automatic idle model unloading when the keyboard stays hidden, freeing memory in the background.
 
 ### Architecture
@@ -100,6 +101,7 @@ FreeSpeak IME 的多引擎架构集成了 **`Fun-ASR-Nano`、`Qwen3-ASR-0.6B`、
 - **翻译**：目前只有 2 款模型支持自动翻译。Canary 系列模型原生支持 30+ 欧洲语言的双向翻译（不支持中文）。`Qwen3-ASR-0.6B` 也支持翻译，只需要将语言设置为目标语言即可（不太稳定）。
 - **数字写为阿拉伯数字**：把数字写为 digits 而不是词汇（语音识别模型通常把数字输出为词汇，该功能不依赖模型）。
 - **智能 VAD 静音过滤**：内置 Silero VAD v5 仅用于检测语音活动、剔除首尾留白与超长停顿以消除静音幻觉并节省算力。
+- **多模式快捷输入栏与剪贴板粘贴**：顶部横向滑动快捷栏支持**标点符号、Emoji、数字与数学符号**三种模式一键轮换，保留全角/半角标点自动切换，支持成对标点（如 `( )`、`< >`、`《 》`）点击自动翻转左右符号，并提供可撤销的一键剪贴板粘贴。
 - **轻量**：纯语音输入面板采用原生轻量视图，冷启动快。键盘收起闲置超时后自动卸载模型释放内存，不拖慢手机日常运行。
 
 ### 自动翻译与中文变体
