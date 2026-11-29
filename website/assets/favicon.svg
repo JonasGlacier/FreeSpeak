@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="120" fill="#000000"/>
+  <rect x="24" y="24" width="464" height="464" rx="98" stroke="#242424" stroke-width="4"/>
+  <!-- 5-bar waveform inspired by FreeSpeak launcher icon -->
+  <rect x="132" y="206" width="28" height="74" rx="14" fill="#FFFFFF"/>
+  <rect x="188" y="164" width="28" height="158" rx="14" fill="#FFFFFF"/>
+  <rect x="244" y="206" width="28" height="74" rx="14" fill="#FFFFFF"/>
+  <rect x="300" y="164" width="28" height="158" rx="14" fill="#FFFFFF"/>
+  <rect x="356" y="206" width="28" height="74" rx="14" fill="#FFFFFF"/>
+  <!-- Signature Nothing-style red voice arc -->
+  <path d="M168 366C197 375 226 380 256 380C286 380 315 375 344 366" stroke="#D71921" stroke-width="26" stroke-linecap="round"/>
+</svg>

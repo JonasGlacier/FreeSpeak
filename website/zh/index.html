@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeSpeak IME — 100% 本地离线的 Android 私密语音输入法</title>
+  <meta name="description" content="FreeSpeak IME 是一款轻量级 Android 原生离线语音输入法。免费、开源、100% 本地运算、无审查、零遥测，集成 Qwen3-ASR、Fun-ASR、SenseVoice 与 Canary 等新一代语音小模型。" />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <link rel="alternate" hreflang="en" href="../" />
+  <link rel="alternate" hreflang="zh-CN" href="./" />
+
+  <!-- Google Fonts: Instrument Serif + Noto Serif SC (Headings), JetBrains Mono (Readouts), Inter + Noto Sans SC (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="../styles.css" />
+</head>
+<body>
+  <!-- ======================== STICKY NAVIGATION ======================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="FreeSpeak IME 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 512 512" fill="none">
+            <rect x="122" y="196" width="32" height="84" rx="16" fill="#FFFFFF"/>
+            <rect x="184" y="148" width="32" height="176" rx="16" fill="#FFFFFF"/>
+            <rect x="246" y="196" width="32" height="84" rx="16" fill="#FFFFFF"/>
+            <rect x="308" y="148" width="32" height="176" rx="16" fill="#FFFFFF"/>
+            <rect x="370" y="196" width="32" height="84" rx="16" fill="#FFFFFF"/>
+            <path d="M164 380C196 390 226 395 256 395C286 395 316 390 348 380" stroke="#D71921" stroke-width="34" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">FREESPEAK<span class="brand-dot"></span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#why">设计初衷</a>
+        <a href="#features">核心特性</a>
+        <a href="#models">模型矩阵</a>
+        <a href="#architecture">架构与编译</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggle" class="chip-control" aria-label="切换明暗配色">
+          <span aria-hidden="true">◐</span>
+          <span id="themeLabel">暗黑</span>
+        </button>
+
+        <div class="lang-switch" role="navigation" aria-label="语言切换">
+          <a href="../">EN</a>
+          <a href="./" class="active" aria-current="page">中文</a>
+        </div>
+
+        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================== HERO SECTION ======================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="status-pill">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span class="mono-label">ANDROID 8.0+ · ARM64-V8A · 100% ON-DEVICE · APACHE-2.0</span>
+          </div>
+
+          <h1 class="hero-title">
+            自由开口<span class="red-dot"></span><br />
+            让声音留在本地。
+          </h1>
+
+          <p class="hero-subtitle">
+            <strong>FreeSpeak IME</strong> 是一款专为 Android 打造的原生离线语音输入法，采用了新一代轻量级语音识别模型。免费、开源、无言论审查、零后台遥测——录音仅在手机内存中瞬时处理并即刻销毁。
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="https://github.com/JonasGlacier/FreeSpeak/releases" target="_blank" rel="noopener noreferrer" class="btn btn-red">
+              下载 APK / Releases ↗
+            </a>
+            <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              查看开源仓库
+            </a>
+            <a href="#architecture" class="btn btn-outline">
+              源码编译指南
+            </a>
+          </div>
+
+          <div class="hero-telemetry" aria-label="核心运行指标">
+            <div class="telemetry-cell">
+              <div class="telemetry-val">0<span class="unit">BYTES</span></div>
+              <div class="mono-label">输入法进程零联网请求</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-val">9<span class="unit">MODELS</span></div>
+              <div class="mono-label">内置与自定义模型生态</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-val">45+<span class="unit">LANGS</span></div>
+              <div class="mono-label">多语言混输与中文方言</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real On-Device Screen Recording -->
+        <div class="phone-stage">
+          <div class="glyph-halo" aria-hidden="true"></div>
+          <div class="phone-chassis">
+            <div class="phone-screen-video">
+              <video
+                src="../assets/demo-zh.mp4"
+                poster="../assets/demo-zh-poster.jpg"
+                width="720"
+                height="1594"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="auto"
+                aria-label="FreeSpeak IME 实机离线语音输入录屏演示"
+              ></video>
+            </div>
+          </div>
+          <div class="phone-caption">[ 实机本地离线录屏演示 ]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== SPEC TICKER STRIP ======================== -->
+    <div class="spec-strip">
+      <div class="container spec-strip-inner">
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>零遥测</strong> 无日志与埋点上传</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>无审查</strong> 无敏感词过滤机制</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Silero VAD v5</strong> 智能静音裁剪</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>WeText &amp; NeMo ITN</strong> 阿拉伯数字格式化</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>OpenCC 1.1.9</strong> 简繁与台湾国语词转换</span>
+      </div>
+    </div>
+
+    <!-- ======================== [01] WHY FREESPEAK ======================== -->
+    <section id="why" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[01] // WHY FREESPEAK</div>
+            <h2 class="section-title">告别云端订阅与隐私妥协，回归纯粹的 <em>Voice Input</em>。</h2>
+          </div>
+          <p class="section-desc">
+            主流语音输入法往往迫使用户在「识别率」与「隐私安全」之间二选一。FreeSpeak 将新一代量化端侧小模型直接装进你的手机。
+          </p>
+        </div>
+
+        <div class="compromise-grid">
+          <article class="flaw-card">
+            <div class="flaw-status"><span>01 / CLOUD AI</span><span>✕ 昂贵订阅</span></div>
+            <h3>云端 AI 语音输入法</h3>
+            <p>虽然准确率与润色优秀，但依赖实时联网，每一句私密语音都必须上传远端服务器，且往往伴随高昂月费。</p>
+          </article>
+
+          <article class="flaw-card">
+            <div class="flaw-status"><span>02 / LEGACY OFFLINE</span><span>✕ 模型陈旧</span></div>
+            <h3>安卓自带离线语音</h3>
+            <p>底层模型陈旧，输出缺标点，遇到中英夹杂（Code-Switching）几乎无法正常识别。</p>
+          </article>
+
+          <article class="flaw-card">
+            <div class="flaw-status"><span>03 / COMMERCIAL IME</span><span>✕ 审查与遥测</span></div>
+            <h3>商业大厂输入法</h3>
+            <p>内置敏感词过滤、内容审查与后台统计埋点，在系统最底层的输入环节带来不可忽视的隐私与资安隐患。</p>
+          </article>
+
+          <article class="flaw-card">
+            <div class="flaw-status"><span>04 / LOCKED ENGINE</span><span>✕ 无法换模</span></div>
+            <h3>其他免费语音键盘</h3>
+            <p>多语言与方言能力薄弱，长期停更，绑定单一推理引擎，用户无法接入社区最新的量化模型。</p>
+          </article>
+        </div>
+
+        <div class="answer-banner">
+          <div class="answer-banner-left">
+            <div class="mono-label" style="color: var(--nothing-red); margin-bottom: 6px;">FREESPEAK 解决方案</div>
+            <h3>多引擎架构，模型自由切换，<em>100% 属于你。</em></h3>
+            <p>原生集成 <code>Qwen3-ASR-0.6B</code>、<code>Fun-ASR-MLT-Nano</code>、<code>SenseVoice</code>、<code>Canary 1B v2</code> 等现代紧凑模型；支持镜像加速下载与本地离线包导入。</p>
+          </div>
+          <div class="answer-badges">
+            <span class="spec-badge red">0 网络请求</span>
+            <span class="spec-badge">INT8 &amp; GGUF Q4_K</span>
+            <span class="spec-badge">闲置自动释放内存</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== [02] CAPABILITIES BENTO ======================== -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[02] // CAPABILITIES</div>
+            <h2 class="section-title">为端侧极速推理与 <em>Zero-Trust</em> 隐私保护精密打造。</h2>
+          </div>
+          <p class="section-desc">
+            从 16kHz 音频采集、C++17 声学前端到离线有限状态机数字规整，每一层都针对 ARM64 手机深度优化。
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Air-Gapped Inference -->
+          <article class="n-card span-7">
+            <div class="n-card-meta"><span>PRIVACY // RAM-ONLY</span><span>[SYS.01]</span></div>
+            <h3>100% 离线运算，内存即焚</h3>
+            <p>
+              输入法服务（<code>InputMethodService</code>）全程零网络请求。录音数据仅在手机本地 RAM 中流转，转写上屏后立即销毁；网络权限仅在你主动进入模型中心下载权重时按需调用。
+            </p>
+            <div class="bento-visual">
+              <div class="airgap-flow">
+                <span class="airgap-node">16kHz 麦克风 PCM</span>
+                <span>→</span>
+                <span class="airgap-node">本地内存 RAM</span>
+                <span>→</span>
+                <span class="airgap-node">ARM64 端侧推理</span>
+                <span>→</span>
+                <span class="airgap-node airgap-blocked">✕ 物理阻断上云</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Uncensored & OpenCC -->
+          <article class="n-card span-5">
+            <div class="n-card-meta"><span>INTEGRITY // OPENCC 1.1.9</span><span>[SYS.02]</span></div>
+            <h3>无审查 · 零遥测 · 正统繁简转换</h3>
+            <p>
+              无敏感词过滤、无内容审核、无后台统计。内置官方 <strong>OpenCC 1.1.9</strong> 词典：支持简体、香港繁体（仅调整字形）与台湾正体（台湾词汇转换），遇到日文假名自动跳过防误转。
+            </p>
+            <div class="bento-visual">
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">TELEMETRY_UPLOAD</span><span class="itn-out">0 字节</span></div>
+                <div class="itn-row"><span class="itn-spoken">台湾正体模式示例</span><span class="itn-out">软件 → 軟體 / 内存 → 記憶體</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Universal ITN -->
+          <article class="n-card span-6">
+            <div class="n-card-meta"><span>FORMATTING // WETEXT + NEMO</span><span>[SYS.03]</span></div>
+            <h3>离线数字与日期自动格式化（ITN）</h3>
+            <p>
+              不依赖具体语音模型，通过离线逆文本标准化（WeTextProcessing 中文 + NVIDIA NeMo 英文开箱即用，德/法/西/日/俄/葡按需下载）自动把口语数值、百分比、日期、时间、货币与单位转为规范数字。
+            </p>
+            <div class="bento-visual">
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">「百分之十八点五」</span><span class="itn-out">→ 18.5%</span></div>
+                <div class="itn-row"><span class="itn-spoken">「下午三点半」</span><span class="itn-out">→ 下午3:30</span></div>
+                <div class="itn-row"><span class="itn-spoken">「一千二百五十美元」</span><span class="itn-out">→ $1,250</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Silero VAD v5 -->
+          <article class="n-card span-6">
+            <div class="n-card-meta"><span>DSP // SILERO VAD V5</span><span>[SYS.04]</span></div>
+            <h3>智能 VAD 静音过滤，拒绝幻觉</h3>
+            <p>
+              内置本地 Silero VAD v5 检测有效人声，自动剔除首尾空白与超长停顿，彻底消除离线大模型常见的静音幻觉并大幅节省 CPU 算力；同时绝不切碎完整长句，完美保留上下文标点。
+            </p>
+            <div class="bento-visual">
+              <div class="vad-bars" aria-hidden="true">
+                <span class="trimmed"></span><span class="trimmed"></span><span class="trimmed"></span>
+                <span class="speech" style="height: 45%"></span><span class="speech" style="height: 85%"></span><span class="speech" style="height: 100%"></span><span class="speech" style="height: 62%"></span><span class="speech" style="height: 78%"></span>
+                <span class="trimmed"></span><span class="trimmed"></span>
+                <span class="speech" style="height: 55%"></span><span class="speech" style="height: 92%"></span><span class="speech" style="height: 70%"></span><span class="speech" style="height: 42%"></span>
+                <span class="trimmed"></span><span class="trimmed"></span>
+              </div>
+              <div class="mono-label" style="margin-top: 8px; display: flex; justify-content: space-between;">
+                <span>白色：保留完整语句</span>
+                <span style="color: var(--nothing-red);">红色：自动剔除静音留白</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Dialects, Code-Switching & Translation -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>MULTILINGUAL // 方言与混输</span><span>[SYS.05]</span></div>
+            <h3>中文方言、中英混说与互译</h3>
+            <p>
+              发挥现代多模态声学模型优势，精准识别中文方言与中英夹杂表达，自然断句； <strong>Canary</strong> 系列模型支持 25+ 欧洲语言离线双向语音翻译。
+            </p>
+          </article>
+
+          <!-- Card 6: Quick Input Bar -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>ERGONOMICS // 快捷输入栏</span><span>[SYS.06]</span></div>
+            <h3>多模式快捷输入栏</h3>
+            <p>
+              顶部滑动栏提供<strong>标点符号、Emoji、数字与数学符号</strong>的快捷输入，补齐语音输入的短板，让用户不必为了输入一个标点或数字而切换键盘。
+            </p>
+          </article>
+
+          <!-- Card 7: Lightweight -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>EFFICIENCY // 轻量省电</span><span>[SYS.07]</span></div>
+            <h3>原生轻量视图与自动释放</h3>
+            <p>
+              键盘面板采用纯原生 XML 冷启动极快；在键盘收起闲置后自动卸载模型释放内存。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== [03] MODEL MATRIX ======================== -->
+    <section id="models" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[03] // ON-DEVICE MODEL HUB</div>
+            <h2 class="section-title">按需选择适合你手机算力的 <em>ASR Engine</em>。</h2>
+          </div>
+          <p class="section-desc">
+            内置 HuggingFace、HF-Mirror 国内镜像、ModelScope 魔搭三种下载源与自定义镜像支持，亦可直接导入本地模型压缩包。
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="筛选语音识别模型">
+          <button type="button" class="filter-btn active" data-filter="all">全部模型</button>
+          <button type="button" class="filter-btn" data-filter="codeswitch">中英混输与方言</button>
+          <button type="button" class="filter-btn" data-filter="translation">离线语音翻译</button>
+          <button type="button" class="filter-btn" data-filter="compact">超轻量 (&lt;300 MB)</button>
+          <button type="button" class="filter-btn" data-filter="clean">口语净化与去语气词</button>
+        </div>
+
+        <div class="models-grid">
+          <!-- Qwen3-ASR-0.6B -->
+          <article class="model-card" data-categories="codeswitch translation">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Qwen3-ASR-0.6B</h3>
+                <span class="model-quant">INT8 · 985 MB</span>
+              </div>
+              <p class="model-desc">
+                主力旗舰 0.6B 多语言语音模型，支持 ModelScope 高速拉取，具备极佳的中英混输识别率、中文方言理解与自然标点输出能力。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">精选推荐</span>
+                <span class="m-tag">中英混输</span>
+                <span class="m-tag">高准确率</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: QWEN3 JNI</span>
+              <span>建议内存: ~1.8 GB</span>
+            </div>
+          </article>
+
+          <!-- Canary 1B v2 GGUF -->
+          <article class="model-card" data-categories="translation">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Canary 1B v2</h3>
+                <span class="model-quant">GGUF Q4_K · 611 MB</span>
+              </div>
+              <p class="model-desc">
+                同时提供省内存 GGUF Q4_K（CrispASR 后端）与高精度 ONNX INT8（1.42 GB）双版本，支持 25 种欧洲语言转写及与英语双向互译。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">精选推荐</span>
+                <span class="m-tag">25 种欧洲语言</span>
+                <span class="m-tag">双向互译</span>
+                <span class="m-tag">省内存</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: CRISPASR GGUF</span>
+              <span>建议内存: ~1.5 GB</span>
+            </div>
+          </article>
+
+          <!-- Fun-ASR-MLT-Nano -->
+          <article class="model-card" data-categories="codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Fun-ASR-MLT-Nano</h3>
+                <span class="model-quant">INT8 · 997 MB</span>
+              </div>
+              <p class="model-desc">
+                FunAudioLLM 31 语种多语言小模型的 INT8 ONNX 量化版，擅长识别各类中文方言、亚洲多语种与带标点长句听写。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">精选推荐</span>
+                <span class="m-tag">31 语种</span>
+                <span class="m-tag">中文方言</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FUN-ASR ONNX</span>
+              <span>建议内存: ~3.0 GB</span>
+            </div>
+          </article>
+
+          <!-- Rumble-2-Flash -->
+          <article class="model-card" data-categories="clean codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Rumble-2-Flash</h3>
+                <span class="model-quant">INT8 · 656 MB</span>
+              </div>
+              <p class="model-desc">
+                覆盖 45 种语言（含普通话与粤语），提供独立的端侧开关控制：阿拉伯数字输出、剔除「嗯/呃」等填充语气词以及过滤口吃重复词。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">45 语种</span>
+                <span class="m-tag">去语气词</span>
+                <span class="m-tag">阿拉伯数字</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: QWEN3 JNI</span>
+              <span>建议内存: ~2.3 GB</span>
+            </div>
+          </article>
+
+          <!-- Fluid Speech Pro -->
+          <article class="model-card" data-categories="clean">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Fluid Speech Pro</h3>
+                <span class="model-quant">INT8 · 802 MB</span>
+              </div>
+              <p class="model-desc">
+                FluidVoice 出品（CC BY 4.0），支持 25 种欧洲语言自动语种识别，可在模型设置中一键开启「清理转写」口语净化图。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">25 种欧洲语言</span>
+                <span class="m-tag">口语净化</span>
+                <span class="m-tag">去语气词</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FLUID TDT</span>
+              <span>建议内存: ~2.3 GB</span>
+            </div>
+          </article>
+
+          <!-- Canary 180M Flash -->
+          <article class="model-card" data-categories="translation compact">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Canary 180M Flash</h3>
+                <span class="model-quant">INT8 · 207 MB</span>
+              </div>
+              <p class="model-desc">
+                仅约 200 MB 的超轻量离线转写与互译模型，支持英、德、西、法四国语言高精度识别与英语双向翻译。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">超轻量</span>
+                <span class="m-tag">英/德/西/法</span>
+                <span class="m-tag">双向互译</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: CANARY ONNX</span>
+              <span>建议内存: ~512 MB</span>
+            </div>
+          </article>
+
+          <!-- SenseVoice-Small -->
+          <article class="model-card" data-categories="compact codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">SenseVoice-Small</h3>
+                <span class="model-quant">INT8 · 237 MB</span>
+              </div>
+              <p class="model-desc">
+                极速非自回归多语言模型，支持普通话、粤语、英语、日语、韩语，在中低端机型上也能实现毫秒级瞬时响应。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">极速响应</span>
+                <span class="m-tag">中/粤/英/日/韩</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FUN-ASR ONNX</span>
+              <span>建议内存: ~550 MB</span>
+            </div>
+          </article>
+
+          <!-- Fun-ASR-Nano -->
+          <article class="model-card" data-categories="compact codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Fun-ASR-Nano</h3>
+                <span class="model-quant">INT8 · 264 MB</span>
+              </div>
+              <p class="model-desc">
+                轻量级多语种与中文方言模型，体积小巧、内存占用低，适合日常高频短句极速语音输入。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">极速</span>
+                <span class="m-tag">中文方言</span>
+                <span class="m-tag">省内存</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FUN-ASR ONNX</span>
+              <span>建议内存: ~600 MB</span>
+            </div>
+          </article>
+
+          <!-- Custom Import -->
+          <article class="model-card" data-categories="all codeswitch translation compact clean" style="border-style: dashed;">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">自由导入外部模型</h3>
+                <span class="model-quant">.GGUF / .ONNX</span>
+              </div>
+              <p class="model-desc">
+                支持从手机存储离线导入 <code>.gguf</code> / <code>.onnx</code> / <code>.zip</code> / <code>.tar.gz</code> 文件，直链添加模型，或订阅社区 JSON 模型源，无需等待应用发版。
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">开放生态</span>
+                <span class="m-tag">HF-Mirror / 魔搭</span>
+                <span class="m-tag">JSON 订阅源</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>自动识别引擎</span>
+              <span>SHA-256 完整性校验</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== [04] ARCHITECTURE & BUILD ======================== -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[04] // TRANSPARENT INTERNALS</div>
+            <h2 class="section-title">全链路透明开源，拒绝任何 <em>Black Box</em>。</h2>
+          </div>
+          <p class="section-desc">
+            每一行 Kotlin 业务代码与 C++17 JNI 算子均可公开审计，你也可以直接克隆仓库自行编译签名安装包。
+          </p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="pipeline-list">
+            <div class="pipeline-step">
+              <span class="step-num">01</span>
+              <div>
+                <h4>16kHz 音频采集与 Silero VAD v5</h4>
+                <p>单声道 PCM 纯内存采集，本地 VAD 智能裁剪首尾空白与长停顿，在保留完整断句的前提下杜绝静音幻觉。</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">02</span>
+              <div>
+                <h4>C++17 原生声学前端（<code>dsp-jni</code>）</h4>
+                <p>基于 Android NDK 编译的高性能 Kaldi Fbank + LFR + CMVN 与 128-bin Slaney Mel 频谱特征提取管线。</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">03</span>
+              <div>
+                <h4>统一多引擎调度器（<code>EngineManager</code>）</h4>
+                <p>统一封装 ONNX Runtime、自研 Qwen3 C++17 BPE/Logits 内核与 CrispASR GGUF 后端，支持多线程调节与闲置自动卸载。</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">04</span>
+              <div>
+                <h4>离线 FST 数字规整与 OpenCC 后处理</h4>
+                <p><code>nemo-itn-jni</code> 离线有限状态机将口语数字写为阿拉伯数字，配合 OpenCC 1.1.9 最长前缀匹配完成简繁与地区词汇转换。</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="terminal-card">
+            <div>
+              <div class="terminal-top">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="mono-label">BUILD_FROM_SOURCE.SH</span>
+              </div>
+
+              <div class="code-block" style="margin-top: 18px;">
+                <button type="button" id="copyBuildCmd" class="copy-btn">复制</button>
+                <pre id="buildCmdText"><span class="comment"># 克隆源码仓库</span>
+git clone https://github.com/JonasGlacier/FreeSpeak.git
+cd FreeSpeak
+
+<span class="comment"># 运行单元测试并构建 Debug 安装包</span>
+./gradlew testDebugUnitTest assembleDebug
+
+<span class="comment"># 安装至 arm64-v8a 安卓手机（Android 8.0+）</span>
+adb install -r app/build/outputs/apk/debug/app-debug.apk</pre>
+              </div>
+            </div>
+
+            <div>
+              <div class="mono-label" style="margin-bottom: 10px; color: #8e8e8e;">编译环境要求</div>
+              <div class="req-row">
+                <span class="req-chip">JDK 17+</span>
+                <span class="req-chip">Android SDK 36</span>
+                <span class="req-chip">NDK 28.2.13676358</span>
+                <span class="req-chip">CMake 3.22.1</span>
+                <span class="req-chip">ARM64-v8a · Android 8.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== CLOSING CTA ======================== -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-box">
+          <div class="section-index" style="justify-content: center;">[05] // PRIVATE BY DESIGN</div>
+          <h2>你的声音，只属于 <em>你自己</em><span class="red-dot"></span></h2>
+          <p>
+            无需注册账号，无需配置云端 API Key，无需支付月度订阅。安装 FreeSpeak IME，下载一款轻量模型，即刻开启纯粹的本地语音输入。
+          </p>
+          <div class="cta-actions">
+            <a href="https://github.com/JonasGlacier/FreeSpeak/releases" target="_blank" rel="noopener noreferrer" class="btn btn-red">
+              前往 GitHub 下载 ↗
+            </a>
+            <a href="../" class="btn btn-outline">
+              Switch to English Site →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <strong>FREESPEAK IME</strong> · 基于 APACHE LICENSE 2.0 协议开源
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/JonasGlacier/FreeSpeak/releases" target="_blank" rel="noopener noreferrer">版本发布</a>
+        <a href="https://github.com/JonasGlacier/FreeSpeak/issues" target="_blank" rel="noopener noreferrer">问题反馈</a>
+        <a href="../">English</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../app.js"></script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FreeSpeak IME — 100% On-Device Private Voice Keyboard for Android</title>
+  <meta name="description" content="FreeSpeak IME is a lightweight, native Android voice typing keyboard that runs 100% on-device. Free, open-source, uncensored, zero telemetry, powered by Qwen3-ASR, Canary, and Fun-ASR." />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+  <link rel="alternate" hreflang="en" href="./" />
+  <link rel="alternate" hreflang="zh-CN" href="./zh/" />
+
+  <!-- Google Fonts: Instrument Serif (Headings) + JetBrains Mono (Readouts) + Inter (Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ======================== STICKY NAVIGATION ======================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="FreeSpeak IME Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 512 512" fill="none">
+            <rect x="122" y="196" width="32" height="84" rx="16" fill="#FFFFFF"/>
+            <rect x="184" y="148" width="32" height="176" rx="16" fill="#FFFFFF"/>
+            <rect x="246" y="196" width="32" height="84" rx="16" fill="#FFFFFF"/>
+            <rect x="308" y="148" width="32" height="176" rx="16" fill="#FFFFFF"/>
+            <rect x="370" y="196" width="32" height="84" rx="16" fill="#FFFFFF"/>
+            <path d="M164 380C196 390 226 395 256 395C286 395 316 390 348 380" stroke="#D71921" stroke-width="34" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">FREESPEAK<span class="brand-dot"></span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#why">Why FreeSpeak</a>
+        <a href="#features">Capabilities</a>
+        <a href="#models">Models</a>
+        <a href="#architecture">Architecture</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="themeToggle" class="chip-control" aria-label="Toggle color theme">
+          <span aria-hidden="true">◐</span>
+          <span id="themeLabel">DARK</span>
+        </button>
+
+        <div class="lang-switch" role="navigation" aria-label="Language selector">
+          <a href="./" class="active" aria-current="page">EN</a>
+          <a href="./zh/">中文</a>
+        </div>
+
+        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+          GitHub ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================== HERO SECTION ======================== -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="status-pill">
+            <span class="led-dot" aria-hidden="true"></span>
+            <span class="mono-label">ANDROID 8.0+ · ARM64-V8A · 100% ON-DEVICE · APACHE-2.0</span>
+          </div>
+
+          <h1 class="hero-title">
+            Speak freely<span class="red-dot"></span><br />
+            Leave <em class="accent-italic">nothing</em> in the cloud.
+          </h1>
+
+          <p class="hero-subtitle">
+            <strong>FreeSpeak IME</strong> is a lightweight, native Android voice keyboard built for modern compact speech models. Free, open-source, uncensored, and strictly offline—your voice never leaves local RAM.
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="https://github.com/JonasGlacier/FreeSpeak/releases" target="_blank" rel="noopener noreferrer" class="btn btn-red">
+              Download APK / Releases ↗
+            </a>
+            <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
+              Source Code
+            </a>
+            <a href="#architecture" class="btn btn-outline">
+              Build Guide
+            </a>
+          </div>
+
+          <div class="hero-telemetry" aria-label="Key hardware telemetry">
+            <div class="telemetry-cell">
+              <div class="telemetry-val">0<span class="unit">BYTES</span></div>
+              <div class="mono-label">Network Requests in IME</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-val">9<span class="unit">MODELS</span></div>
+              <div class="mono-label">Curated On-Device Hub</div>
+            </div>
+            <div class="telemetry-cell">
+              <div class="telemetry-val">45+<span class="unit">LANGS</span></div>
+              <div class="mono-label">Multilingual &amp; Dialects</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Real On-Device Screen Recording -->
+        <div class="phone-stage">
+          <div class="glyph-halo" aria-hidden="true"></div>
+          <div class="phone-chassis">
+            <div class="phone-screen-video">
+              <video
+                src="./assets/demo-en.mp4"
+                poster="./assets/demo-en-poster.jpg"
+                width="720"
+                height="1594"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="auto"
+                aria-label="FreeSpeak IME on-device voice typing screen recording"
+              ></video>
+            </div>
+          </div>
+          <div class="phone-caption">[ ON-DEVICE SCREEN RECORDING ]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== SPEC TICKER STRIP ======================== -->
+    <div class="spec-strip">
+      <div class="container spec-strip-inner">
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Zero Telemetry</strong> No Analytics SDKs</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Zero Censorship</strong> Raw Unfiltered Output</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Silero VAD v5</strong> Dead-Air Silence Filter</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>NeMo &amp; WeText ITN</strong> Spoken Digits</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>OpenCC 1.1.9</strong> ZH / TW / HK Script</span>
+      </div>
+    </div>
+
+    <!-- ======================== [01] WHY FREESPEAK ======================== -->
+    <section id="why" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[01] // THE PROBLEM</div>
+            <h2 class="section-title">Every voice keyboard forced a <em>compromise</em>. Until now.</h2>
+          </div>
+          <p class="section-desc">
+            Cloud keyboards rent your privacy back to you for a monthly fee. Stock offline voice is stuck in the past. FreeSpeak runs modern neural ASR directly on ARM64 silicon.
+          </p>
+        </div>
+
+        <div class="compromise-grid">
+          <article class="flaw-card">
+            <div class="flaw-status"><span>01 / CLOUD AI</span><span>✕ SUBSCRIPTION</span></div>
+            <h3>Cloud Keyboards</h3>
+            <p>Great punctuation, but require constant connectivity, upload every spoken thought to remote servers, and lock dictation behind costly subscriptions.</p>
+          </article>
+
+          <article class="flaw-card">
+            <div class="flaw-status"><span>02 / LEGACY OFFLINE</span><span>✕ DATED ASR</span></div>
+            <h3>Built-in Offline Voice</h3>
+            <p>Relies on aging acoustic models with weak punctuation and broken code-switching whenever you mix English technical terms into another language.</p>
+          </article>
+
+          <article class="flaw-card">
+            <div class="flaw-status"><span>03 / BIG-TECH IMES</span><span>✕ FILTERED</span></div>
+            <h3>Commercial Big-Tech IMEs</h3>
+            <p>Bundle background telemetry, behavioral analytics, and silent keyword censorship right inside the most intimate layer of your OS.</p>
+          </article>
+
+          <article class="flaw-card">
+            <div class="flaw-status"><span>04 / STATIC APPS</span><span>✕ LOCKED ENGINE</span></div>
+            <h3>Single-Engine Apps</h3>
+            <p>Rarely update their bundled weights and lock you into a single fixed model with no way to import newer `.onnx` or `.gguf` checkpoints.</p>
+          </article>
+        </div>
+
+        <div class="answer-banner">
+          <div class="answer-banner-left">
+            <div class="mono-label" style="color: var(--nothing-red); margin-bottom: 6px;">FREESPEAK ARCHITECTURE</div>
+            <h3>Multi-engine. Hot-swappable. <em>100% yours.</em></h3>
+            <p>Run quantized Qwen3-ASR, NVIDIA Canary, Fun-ASR, SenseVoice, Fluid Speech Pro, or Rumble-2-Flash locally—and swap or import models anytime without waiting for an app update.</p>
+          </div>
+          <div class="answer-badges">
+            <span class="spec-badge red">0 Network Calls</span>
+            <span class="spec-badge">INT8 &amp; GGUF Q4_K</span>
+            <span class="spec-badge">Auto RAM Unload</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== [02] CAPABILITIES BENTO ======================== -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[02] // CAPABILITIES</div>
+            <h2 class="section-title">Engineered for speed, <em>precision</em>, and total silence on the wire.</h2>
+          </div>
+          <p class="section-desc">
+            Every subsystem—from 16 kHz PCM capture to finite-state number normalization—is built natively in Kotlin and C++17 for low-overhead mobile execution.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Card 1: Air-Gapped Inference -->
+          <article class="n-card span-7">
+            <div class="n-card-meta"><span>PRIVACY // RAM-ONLY</span><span>[SYS.01]</span></div>
+            <h3>100% Offline &amp; Air-Gapped IME</h3>
+            <p>
+              <code>FreeSpeakInputMethodService</code> never opens a socket. Spoken audio is captured into volatile local RAM, transcribed on-device, and discarded immediately. Network permission is strictly isolated to explicit model downloads.
+            </p>
+            <div class="bento-visual">
+              <div class="airgap-flow">
+                <span class="airgap-node">16kHz Mic PCM</span>
+                <span>→</span>
+                <span class="airgap-node">Volatile RAM</span>
+                <span>→</span>
+                <span class="airgap-node">Local NPU/CPU</span>
+                <span>→</span>
+                <span class="airgap-node airgap-blocked">✕ CLOUD BLOCKED</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Uncensored & OpenCC -->
+          <article class="n-card span-5">
+            <div class="n-card-meta"><span>INTEGRITY // RAW TEXT</span><span>[SYS.02]</span></div>
+            <h3>Zero Censorship, Zero Telemetry</h3>
+            <p>
+              No app-level word blacklists, content moderation, crash uploads, or usage tracking. Includes offline <strong>OpenCC 1.1.9</strong> conversion for Simplified, Taiwan Traditional (with local idioms), and Hong Kong variants.
+            </p>
+            <div class="bento-visual">
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">TELEMETRY_EVENTS</span><span class="itn-out">0 SENT</span></div>
+                <div class="itn-row"><span class="itn-spoken">WORD_FILTER_RULES</span><span class="itn-out">NONE</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Universal ITN -->
+          <article class="n-card span-6">
+            <div class="n-card-meta"><span>FORMATTING // NEMO + WETEXT</span><span>[SYS.03]</span></div>
+            <h3>Offline Number &amp; Text Formatting</h3>
+            <p>
+              Inverse Text Normalization (ITN) automatically formats spoken numbers, percentages, dates, times, currency, and units into clean digits across <em>every</em> ASR engine. English and Mandarin ship out of the box; DE, FR, ES, JA, RU, and PT install on demand.
+            </p>
+            <div class="bento-visual">
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">"twenty five point six percent"</span><span class="itn-out">→ 25.6%</span></div>
+                <div class="itn-row"><span class="itn-spoken">"three thirty p m"</span><span class="itn-out">→ 3:30 PM</span></div>
+                <div class="itn-row"><span class="itn-spoken">"one hundred twenty dollars"</span><span class="itn-out">→ $120</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Silero VAD v5 -->
+          <article class="n-card span-6">
+            <div class="n-card-meta"><span>DSP // SILERO VAD V5</span><span>[SYS.04]</span></div>
+            <h3>Smart Silence Filtering</h3>
+            <p>
+              On-device Silero VAD v5 trims leading/trailing dead air and compresses long pauses to eliminate whisper/LLM silence hallucinations and save CPU cycles—without chopping sentences into broken fragments.
+            </p>
+            <div class="bento-visual">
+              <div class="vad-bars" aria-hidden="true">
+                <span class="trimmed"></span><span class="trimmed"></span><span class="trimmed"></span>
+                <span class="speech" style="height: 45%"></span><span class="speech" style="height: 85%"></span><span class="speech" style="height: 100%"></span><span class="speech" style="height: 62%"></span><span class="speech" style="height: 78%"></span>
+                <span class="trimmed"></span><span class="trimmed"></span>
+                <span class="speech" style="height: 55%"></span><span class="speech" style="height: 92%"></span><span class="speech" style="height: 70%"></span><span class="speech" style="height: 42%"></span>
+                <span class="trimmed"></span><span class="trimmed"></span>
+              </div>
+              <div class="mono-label" style="margin-top: 8px; display: flex; justify-content: space-between;">
+                <span>WHITE: KEPT SPEECH</span>
+                <span style="color: var(--nothing-red);">RED: TRIMMED DEAD AIR</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Code-Switching & Speech Translation -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>MULTILINGUAL // 30+ EU &amp; CJK</span><span>[SYS.05]</span></div>
+            <h3>Code-Switching &amp; Translation</h3>
+            <p>
+              Mix English technical jargon inside Mandarin, Cantonese, Japanese, or European speech naturally. Need translation? <strong>Canary 1B v2</strong> &amp; <strong>180M Flash</strong> deliver bidirectional offline speech translation across 25+ European languages.
+            </p>
+          </article>
+
+          <!-- Card 6: Multi-Mode Quick Input Bar -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>ERGONOMICS // QUICK BAR</span><span>[SYS.06]</span></div>
+            <h3>Smart Quick Bar &amp; Undo</h3>
+            <p>
+              Swipe and cycle across curated <strong>Punctuation</strong>, <strong>Emoji</strong>, and <strong>Numbers &amp; Math</strong> bars. Features auto full/half-width switching, smart paired bracket toggling <code>( )</code> <code>&lt; &gt;</code>, and one-tap undoable clipboard paste.
+            </p>
+          </article>
+
+          <!-- Card 7: Lightweight Native UI & Idle Unload -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>EFFICIENCY // NATIVE XML</span><span>[SYS.07]</span></div>
+            <h3>Zero Background Bloat</h3>
+            <p>
+              Pure-voice XML + custom Canvas waveform panel ensures instant keyboard pop-up. Configurable Smart Hybrid (tap or hold-to-talk) mode and automatic 1 / 5 / 15-minute idle RAM unloading keep your phone cool.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== [03] MODEL MATRIX ======================== -->
+    <section id="models" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[03] // ON-DEVICE MODEL HUB</div>
+            <h2 class="section-title">Choose the right <em>neural engine</em> for your silicon.</h2>
+          </div>
+          <p class="section-desc">
+            Download verified INT8 / GGUF weights from HuggingFace, HF-Mirror, or ModelScope—or import any compatible archive straight from local storage.
+          </p>
+        </div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter voice models">
+          <button type="button" class="filter-btn active" data-filter="all">All Models</button>
+          <button type="button" class="filter-btn" data-filter="codeswitch">Code-Switching &amp; Dialects</button>
+          <button type="button" class="filter-btn" data-filter="translation">Speech Translation</button>
+          <button type="button" class="filter-btn" data-filter="compact">Ultra-Compact (&lt;300 MB)</button>
+          <button type="button" class="filter-btn" data-filter="clean">Clean &amp; Filler Removal</button>
+        </div>
+
+        <div class="models-grid">
+          <!-- Qwen3-ASR-0.6B -->
+          <article class="model-card" data-categories="codeswitch translation">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Qwen3-ASR-0.6B</h3>
+                <span class="model-quant">INT8 · 985 MB</span>
+              </div>
+              <p class="model-desc">
+                Flagship 0.6B multimodal speech model with standout mixed-language code-switching, Chinese dialect comprehension, and natural punctuation.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">Featured</span>
+                <span class="m-tag">Code-Switching</span>
+                <span class="m-tag">High Accuracy</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: QWEN3 JNI</span>
+              <span>RAM: ~1.8 GB</span>
+            </div>
+          </article>
+
+          <!-- Canary 1B v2 GGUF -->
+          <article class="model-card" data-categories="translation">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Canary 1B v2</h3>
+                <span class="model-quant">GGUF Q4_K · 611 MB</span>
+              </div>
+              <p class="model-desc">
+                NVIDIA Canary 1B v2 available in both low-RAM GGUF Q4_K (CrispASR CPU) and high-accuracy ONNX INT8 (1.42 GB). Supports 25 European languages + English bidirectional translation.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">Featured</span>
+                <span class="m-tag">25 EU Langs</span>
+                <span class="m-tag">Translation</span>
+                <span class="m-tag">Low RAM</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: CRISPASR GGUF</span>
+              <span>RAM: ~1.5 GB</span>
+            </div>
+          </article>
+
+          <!-- Fun-ASR-MLT-Nano -->
+          <article class="model-card" data-categories="codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Fun-ASR-MLT-Nano</h3>
+                <span class="model-quant">INT8 · 997 MB</span>
+              </div>
+              <p class="model-desc">
+                31-language FunAudioLLM architecture quantized to INT8 ONNX, excelling at regional Chinese dialects, Asian languages, and punctuated dictation.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">Featured</span>
+                <span class="m-tag">31 Languages</span>
+                <span class="m-tag">Chinese Dialects</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FUN-ASR ONNX</span>
+              <span>RAM: ~3.0 GB</span>
+            </div>
+          </article>
+
+          <!-- Rumble-2-Flash -->
+          <article class="model-card" data-categories="clean codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Rumble-2-Flash</h3>
+                <span class="model-quant">INT8 · 656 MB</span>
+              </div>
+              <p class="model-desc">
+                45-language transcription model with granular on-device toggles for spoken digits, removing filler words ("um", "uh"), and collapsing repetitions.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">45 Languages</span>
+                <span class="m-tag">Filler Removal</span>
+                <span class="m-tag">Number Digits</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: QWEN3 JNI</span>
+              <span>RAM: ~2.3 GB</span>
+            </div>
+          </article>
+
+          <!-- Fluid Speech Pro -->
+          <article class="model-card" data-categories="clean">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Fluid Speech Pro</h3>
+                <span class="model-quant">INT8 · 802 MB</span>
+              </div>
+              <p class="model-desc">
+                Automatic language detection across 25 European languages by FluidVoice (CC BY 4.0) with dedicated Clean Mode encoder/decoder graphs.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">25 EU Langs</span>
+                <span class="m-tag">Clean Mode</span>
+                <span class="m-tag">Filler Removal</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FLUID TDT</span>
+              <span>RAM: ~2.3 GB</span>
+            </div>
+          </article>
+
+          <!-- Canary 180M Flash -->
+          <article class="model-card" data-categories="translation compact">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Canary 180M Flash</h3>
+                <span class="model-quant">INT8 · 207 MB</span>
+              </div>
+              <p class="model-desc">
+                Featherweight offline transcription and bidirectional translation across English, German, Spanish, and French—ideal for tight memory budgets.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">Ultra-Compact</span>
+                <span class="m-tag">EN / DE / ES / FR</span>
+                <span class="m-tag">Translation</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: CANARY ONNX</span>
+              <span>RAM: ~512 MB</span>
+            </div>
+          </article>
+
+          <!-- SenseVoice-Small -->
+          <article class="model-card" data-categories="compact codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">SenseVoice-Small</h3>
+                <span class="model-quant">INT8 · 237 MB</span>
+              </div>
+              <p class="model-desc">
+                Blazing-fast non-autoregressive model covering Mandarin, Cantonese, English, Japanese, and Korean with minimal latency and low RAM usage.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">Fastest</span>
+                <span class="m-tag">ZH / YUE / EN / JA / KO</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FUN-ASR ONNX</span>
+              <span>RAM: ~550 MB</span>
+            </div>
+          </article>
+
+          <!-- Fun-ASR-Nano -->
+          <article class="model-card" data-categories="compact codeswitch">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Fun-ASR-Nano</h3>
+                <span class="model-quant">INT8 · 264 MB</span>
+              </div>
+              <p class="model-desc">
+                Compact multilingual and Chinese dialect recognizer optimized for rapid short-phrase voice input on mid-range ARM64 phones.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag">Fast</span>
+                <span class="m-tag">Chinese Dialects</span>
+                <span class="m-tag">Low RAM</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>ENGINE: FUN-ASR ONNX</span>
+              <span>RAM: ~600 MB</span>
+            </div>
+          </article>
+
+          <!-- Custom Model Import Card -->
+          <article class="model-card" data-categories="all codeswitch translation compact clean" style="border-style: dashed;">
+            <div>
+              <div class="model-top">
+                <h3 class="model-name">Bring Your Own Weights</h3>
+                <span class="model-quant">.GGUF / .ONNX</span>
+              </div>
+              <p class="model-desc">
+                Import offline `.gguf`, `.onnx`, `.zip`, or `.tar.gz` archives from device storage, add direct URLs, or subscribe to community JSON model catalogs.
+              </p>
+              <div class="model-tags">
+                <span class="m-tag highlight">Open Ecosystem</span>
+                <span class="m-tag">SAF File Import</span>
+                <span class="m-tag">JSON Feeds</span>
+              </div>
+            </div>
+            <div class="model-specs">
+              <span>MIRRORS: HF / MODELSCOPE</span>
+              <span>SHA-256 VERIFIED</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== [04] ARCHITECTURE & BUILD ======================== -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-index">[04] // TRANSPARENT INTERNALS</div>
+            <h2 class="section-title">Nothing hidden inside the <em>black box</em>.</h2>
+          </div>
+          <p class="section-desc">
+            Inspect every line of Kotlin and C++17 JNI code, verify network permissions in <code>AndroidManifest.xml</code>, or compile your own APK in minutes.
+          </p>
+        </div>
+
+        <div class="arch-layout">
+          <div class="pipeline-list">
+            <div class="pipeline-step">
+              <span class="step-num">01</span>
+              <div>
+                <h4>Audio &amp; Silero VAD v5</h4>
+                <p>16 kHz mono PCM capture into local memory. Silero VAD filters dead air and compresses silent gaps without splitting sentences.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">02</span>
+              <div>
+                <h4>C++17 Native DSP Frontend (<code>dsp-jni</code>)</h4>
+                <p>Hardware-friendly Kaldi Fbank + LFR + CMVN and 128-bin Slaney Mel spectrograms compiled with Android NDK for <code>arm64-v8a</code>.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">03</span>
+              <div>
+                <h4>Unified Multi-Engine Runtime</h4>
+                <p>Pluggable <code>AsrEngine</code> manager spanning ONNX Runtime, custom C++17 Qwen3 BPE/logits JNI, and CrispASR GGUF CPU kernels with idle RAM release.</p>
+              </div>
+            </div>
+            <div class="pipeline-step">
+              <span class="step-num">04</span>
+              <div>
+                <h4>Offline FST ITN &amp; OpenCC Post-Processor</h4>
+                <p><code>nemo-itn-jni</code> finite-state transducers normalize numbers, dates, and currency; longest-prefix OpenCC 1.1.9 handles ZH / TW / HK scripts before commit.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="terminal-card">
+            <div>
+              <div class="terminal-top">
+                <div class="terminal-dots" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <span class="mono-label">BUILD_FROM_SOURCE.SH</span>
+              </div>
+
+              <div class="code-block" style="margin-top: 18px;">
+                <button type="button" id="copyBuildCmd" class="copy-btn">COPY</button>
+                <pre id="buildCmdText"><span class="comment"># Clone repository</span>
+git clone https://github.com/JonasGlacier/FreeSpeak.git
+cd FreeSpeak
+
+<span class="comment"># Run unit tests &amp; assemble Debug APK</span>
+./gradlew testDebugUnitTest assembleDebug
+
+<span class="comment"># Install on an arm64-v8a Android 8.0+ phone</span>
+adb install -r app/build/outputs/apk/debug/app-debug.apk</pre>
+              </div>
+            </div>
+
+            <div>
+              <div class="mono-label" style="margin-bottom: 10px; color: #8e8e8e;">TOOLCHAIN REQUIREMENTS</div>
+              <div class="req-row">
+                <span class="req-chip">JDK 17+</span>
+                <span class="req-chip">Android SDK 36</span>
+                <span class="req-chip">NDK 28.2.13676358</span>
+                <span class="req-chip">CMake 3.22.1</span>
+                <span class="req-chip">ARM64-v8a · Android 8.0+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================== CLOSING CTA ======================== -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-box">
+          <div class="section-index" style="justify-content: center;">[05] // TAKE BACK YOUR VOICE</div>
+          <h2>Private dictation, <em>without</em> permission<span class="red-dot"></span></h2>
+          <p>
+            No account. No cloud API keys. No monthly subscription. Install FreeSpeak IME, pick a compact model, and dictate anywhere on Android.
+          </p>
+          <div class="cta-actions">
+            <a href="https://github.com/JonasGlacier/FreeSpeak/releases" target="_blank" rel="noopener noreferrer" class="btn btn-red">
+              Get FreeSpeak on GitHub ↗
+            </a>
+            <a href="./zh/" class="btn btn-outline">
+              阅读中文版网站 →
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== FOOTER ======================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-meta">
+        <strong>FREESPEAK IME</strong> · OPEN SOURCE UNDER APACHE LICENSE 2.0
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/JonasGlacier/FreeSpeak/releases" target="_blank" rel="noopener noreferrer">Releases</a>
+        <a href="https://github.com/JonasGlacier/FreeSpeak/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+        <a href="./zh/">简体中文</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
