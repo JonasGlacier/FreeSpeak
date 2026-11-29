@@ -10,7 +10,7 @@ android {
     ndkVersion = "28.2.13676358"
 
     defaultConfig {
-        applicationId = "com.freespeak.ime"
+        applicationId = "com.rossemlab.freespeak"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
