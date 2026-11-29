@@ -89,8 +89,7 @@ data class UserSettings(
     val customCatalogUrls: Set<String> = emptySet(),
     val spokenLanguageHint: String = "auto",
     val chineseOutputMode: ChineseOutputMode = ChineseOutputMode.SYSTEM,
-    val itnEnabled: Boolean = false,
-    val itnLanguage: String = "auto",
+    val itnEnabled: Boolean = true,
     val targetImeId: String = "",
     val imeColorScheme: ImeColorScheme = ImeColorScheme.DYNAMIC,
     /** Per-model option values: modelId -> (option key -> value). See ModelOptions. */
@@ -196,8 +195,7 @@ class AppPreferencesRepository(private val context: Context) {
             imeColorScheme = ImeColorScheme.entries.find { it.name == prefs[KEY_IME_COLOR_SCHEME] }
                 ?: ImeColorScheme.DYNAMIC,
             modelOptions = decodeModelOptions(prefs[KEY_MODEL_OPTIONS]),
-            itnEnabled = prefs[KEY_ITN_ENABLED] ?: false,
-            itnLanguage = prefs[KEY_ITN_LANGUAGE] ?: "auto",
+            itnEnabled = prefs[KEY_ITN_ENABLED] ?: true,
         )
     }
 
@@ -209,18 +207,24 @@ class AppPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_SELECTED_MODEL_ID] = modelId }
     }
 
-    suspend fun togglePreferredLanguage(langCode: String) {
+    /**
+     * Toggles [langCode] in the user's preferred languages.
+     * Returns `true` when [langCode] was newly added, or `false` when removed / unchanged.
+     */
+    suspend fun togglePreferredLanguage(langCode: String): Boolean {
+        var added = false
         context.dataStore.edit { prefs ->
             val current = (prefs[KEY_PREFERRED_LANGUAGES]
                 ?: SupportedLanguages.defaultPreferredForLocale()).toMutableSet()
             if (langCode in current) {
                 if (current.size > 1) current.remove(langCode)
             } else {
-                current.add(langCode)
+                added = current.add(langCode)
             }
             prefs[KEY_PREFERRED_LANGUAGES] = current
             prefs[KEY_SELECTED_LANGUAGE] = if (current.size == 1) current.first() else "auto"
         }
+        return added
     }
 
     suspend fun setSelectedLanguage(language: String) {
@@ -283,12 +287,6 @@ class AppPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_ITN_ENABLED] = enabled }
     }
 
-    suspend fun setItnLanguage(language: String) {
-        require(language == "auto" || language in com.freespeak.ime.itn.ItnPackCatalog.languages)
-        context.dataStore.edit { it[KEY_ITN_LANGUAGE] = language }
-    }
-
-
     suspend fun setModelOption(modelId: String, key: String, value: String) {
         if (modelId.isBlank()) return
         context.dataStore.edit { prefs ->
@@ -323,7 +321,6 @@ class AppPreferencesRepository(private val context: Context) {
 
         private val KEY_MODEL_OPTIONS = stringPreferencesKey("model_options")
         private val KEY_ITN_ENABLED = booleanPreferencesKey("itn_enabled")
-        private val KEY_ITN_LANGUAGE = stringPreferencesKey("itn_language")
         private val KEY_TARGET_IME_ID = stringPreferencesKey("target_ime_id")
         private val KEY_IME_COLOR_SCHEME = stringPreferencesKey("ime_color_scheme")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")

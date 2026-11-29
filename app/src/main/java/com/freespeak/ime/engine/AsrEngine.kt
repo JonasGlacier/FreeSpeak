@@ -25,8 +25,7 @@ data class AsrInferenceOptions(
     val targetLanguage: String? = null,
     val rumbleFormatting: RumbleFormatting? = null,
     val fluidCleanMode: Boolean = false,
-    val itnEnabled: Boolean = false,
-    val itnLanguage: String = "auto",
+    val itnEnabled: Boolean = true,
     val preferredLanguages: Set<String> = emptySet(),
 )
 

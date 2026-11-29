@@ -59,21 +59,26 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val models: StateFlow<List<ManagedModelItem>> = modelRepo.models
 
     val itnPacks = app.itnPackRepository.state
-    private var itnJob: kotlinx.coroutines.Job? = null
-    fun setItnEnabled(enabled: Boolean) { viewModelScope.launch { prefs.setItnEnabled(enabled) } }
-    fun setItnLanguage(language: String) { viewModelScope.launch { prefs.setItnLanguage(language) } }
-    fun downloadItnPack(language: String) {
-        if (itnJob?.isActive == true) return
-        itnJob = viewModelScope.launch { app.itnPackRepository.install(language) }
+
+    fun setItnEnabled(enabled: Boolean) {
+        viewModelScope.launch { prefs.setItnEnabled(enabled) }
     }
+
+    fun downloadItnPack(language: String) {
+        app.itnPackRepository.enqueueInstall(language)
+    }
+
     fun deleteItnPack(language: String) {
-        if (itnJob?.isActive == true) return
-        itnJob = viewModelScope.launch {
+        if (language in com.freespeak.ime.itn.ItnPackCatalog.bundledLanguages) return
+        viewModelScope.launch {
             app.itnPackRepository.delete(language)
             engineMgr.releaseItnPack(language)
         }
     }
-    fun cancelItnDownload() { itnJob?.cancel() }
+
+    fun cancelItnDownload(language: String) {
+        app.itnPackRepository.cancelDownload(language)
+    }
 
     val engineStatus: StateFlow<EngineRuntimeStatus> = engineMgr.status
 
@@ -135,6 +140,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun completeOnboarding() {
         viewModelScope.launch {
             prefs.setOnboardingCompleted(true)
+            val current = prefs.settingsFlow.first()
+            if (current.itnEnabled) {
+                app.itnPackRepository.enqueueMissingForLanguages(current.preferredLanguages)
+            }
         }
     }
 
@@ -249,7 +258,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun togglePreferredLanguage(code: String) {
-        viewModelScope.launch { prefs.togglePreferredLanguage(code) }
+        viewModelScope.launch {
+            val added = prefs.togglePreferredLanguage(code)
+            if (added) {
+                app.itnPackRepository.enqueueInstall(code)
+            }
+        }
     }
 
     fun setModelOption(modelId: String, key: String, value: String) {

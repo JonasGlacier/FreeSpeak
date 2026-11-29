@@ -46,16 +46,15 @@ FreeSpeakIME/
     └── qwen3-asr-jni/            # C++17 greedy/CTC logits kernel & Byte-Level BPE / Base64 tokenizer
 ```
 
-### Optional NeMo number and text formatting
+### Automatic Number & Text Formatting (ITN)
 
-Settings → **Number & text formatting** provides model-independent, offline
-inverse text normalization (ITN). Download a language pack and enable the toggle
-to format spoken numbers, dates, times, currency and measurements offline
-(WeTextProcessing for Mandarin Chinese; NVIDIA NeMo for English, German, French,
-Spanish, Japanese, Russian and Portuguese).
-
-Eight language packs are listed in the app and downloaded on demand from the
-[ITN pack release](https://github.com/JonasGlacier/FreeSpeak/releases/tag/nemo-itn-46116782750-1).
+Enabled by default under Settings → **Number & text formatting**, offline inverse
+text normalization automatically detects the output language and formats spoken
+numbers, percentages, dates, times, currency and units across every ASR engine.
+English (NVIDIA NeMo) and Mandarin Chinese (WeTextProcessing) are bundled out of
+the box; German, French, Spanish, Japanese, Russian and Portuguese download
+automatically when selected under **Models → Languages** (or on demand from the
+[ITN pack release](https://github.com/JonasGlacier/FreeSpeak/releases/tag/nemo-itn-46116782750-1)).
 See [pack export and publishing instructions](tools/nemo-itn-export/README.md).
 
 ### Building from Source

@@ -1,8 +1,7 @@
 <resources>
     <string name="itn_title">Number &amp; text formatting</string>
-    <string name="itn_enable">Enable NeMo formatting</string>
-    <string name="itn_description">Formats spoken numbers, dates, times, currency and measurements using downloaded NeMo rules. Runs offline with every model. Coverage varies by language. Existing model formatting still applies. If the output language is unknown, choose it below. Missing packs or unsuccessful conversions leave the original text unchanged.</string>
-    <string name="itn_language">Formatting language</string>
-    <string name="itn_auto">Use model output language</string>
+    <string name="itn_enable">Convert spoken numbers to digits</string>
+    <string name="itn_description">Automatically detects language and formats spoken numbers, percentages, dates, times, currency and units completely offline. English and Chinese are built in; other packs download automatically when selected under Models → Languages.</string>
+    <string name="itn_builtin">Built-in</string>
     <string name="itn_packs">Available language packs</string>
 </resources>

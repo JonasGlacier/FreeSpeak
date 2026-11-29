@@ -5,41 +5,48 @@ import org.junit.Test
 import java.io.File
 
 class NemoItnTest {
-    @Test fun resolvesOutputLanguageWithoutGuessingSharedScripts() {
-        assertEquals("de", resolveItnLanguage("auto", "de", "en", "en"))
-        assertEquals("fr", resolveItnLanguage("auto", "same_as_source", "fr-FR", "en"))
-        assertEquals("pt", resolveItnLanguage("pt", "de", "en", "en"))
-        assertNull(resolveItnLanguage("auto", null, null, "auto"))
-        assertNull(resolveItnLanguage("auto", null, "uk", "ru"))
-        assertNull(resolveItnLanguage("auto", null, "yue", "zh"))
-        assertEquals("zh", resolveItnLanguage("auto", null, "zh-TW", "auto"))
+    @Test fun resolvesOutputLanguageAutomaticallyWithoutGuessingSharedScripts() {
+        assertEquals("de", resolveItnLanguage("de", "en", "en"))
+        assertEquals("fr", resolveItnLanguage("same_as_source", "fr-FR", "en"))
+        assertNull(resolveItnLanguage(null, null, "auto"))
+        assertNull(resolveItnLanguage(null, "uk", "ru"))
+        assertNull(resolveItnLanguage(null, "yue", "zh"))
+        assertEquals("zh", resolveItnLanguage(null, "zh-TW", "auto"))
+        assertEquals(setOf("en", "zh"), ItnPackCatalog.bundledLanguages)
+        assertEquals(setOf("de", "fr", "es", "ja", "ru", "pt"), ItnPackCatalog.downloadableLanguages)
+        assertTrue(com.freespeak.ime.data.UserSettings().itnEnabled)
     }
 
-    @Test fun preventsPureEnglishFromEnteringCjkGrammarsAndRoutesViaPreferredLanguage() {
+    @Test fun preventsPureEnglishFromEnteringCjkGrammarsAndRoutesAutomatically() {
         val english = "There are thirty-five students in the classroom."
         // Even if the ASR language hint was "zh", pure Latin text must NOT enter "zh" ITN;
         // if "en" is the user's sole Latin preferred language, it routes to "en".
         assertEquals(
             "en",
-            resolveItnLanguage("auto", null, "zh", "zh", text = english, preferredLanguages = setOf("zh", "en")),
+            resolveItnLanguage(null, "zh", "zh", text = english, preferredLanguages = setOf("zh", "en")),
         )
         // If Dutch ("nl") is the user's Latin language, never misroute to English.
         assertNull(
-            resolveItnLanguage("auto", null, "zh", "zh", text = english, preferredLanguages = setOf("zh", "nl")),
+            resolveItnLanguage(null, "zh", "zh", text = english, preferredLanguages = setOf("zh", "nl")),
         )
-        // Forced "zh" on pure English skips ITN cleanly instead of corrupting text.
-        assertNull(
-            resolveItnLanguage("zh", null, "en", "en", text = english, preferredLanguages = setOf("zh", "en")),
+        // Multi-Latin preferred languages ("en" + "de") disambiguate via spoken-number cues.
+        assertEquals(
+            "en",
+            resolveItnLanguage(null, null, "auto", text = english, preferredLanguages = setOf("en", "de")),
         )
-        // Unhinted ("auto") Chinese text routes to "zh" when "zh" is the user's Han language.
+        assertEquals(
+            "de",
+            resolveItnLanguage(null, null, "auto", text = "Es gibt fünfunddreißig Studenten.", preferredLanguages = setOf("en", "de")),
+        )
+        // Unhinted ("auto") Chinese text routes to "zh" even when user has both "zh" and "yue" selected.
         assertEquals(
             "zh",
-            resolveItnLanguage("auto", null, null, "auto", text = "百分之六十八", preferredLanguages = setOf("zh", "en")),
+            resolveItnLanguage(null, null, "auto", text = "百分之六十八", preferredLanguages = setOf("zh", "yue", "en")),
         )
         // Unhinted Kana text unambiguously routes to "ja".
         assertEquals(
             "ja",
-            resolveItnLanguage("auto", null, null, "auto", text = "百二十三パーセント", preferredLanguages = setOf("zh", "en")),
+            resolveItnLanguage(null, null, "auto", text = "百二十三パーセント", preferredLanguages = setOf("zh", "en")),
         )
     }
 

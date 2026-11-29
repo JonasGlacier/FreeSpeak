@@ -118,7 +118,6 @@ class EngineManager(
                         com.freespeak.ime.model.CanaryLanguages.target(manifest, source, effectiveOptions.targetLanguage)
                     } else result.detectedLanguage ?: effectiveOptions.language
                     val itnLanguage = com.freespeak.ime.itn.resolveItnLanguage(
-                        override = effectiveOptions.itnLanguage,
                         target = effectiveOptions.targetLanguage.takeIf {
                             manifest.engineType == EngineType.CANARY_ONNX || manifest.engineType == EngineType.CANARY_GGUF
                         },
@@ -127,8 +126,7 @@ class EngineManager(
                         text = result.text,
                         preferredLanguages = effectiveOptions.preferredLanguages,
                     )
-                    val skipForNativeRumbleDigits = effectiveOptions.rumbleFormatting?.digits == true &&
-                        effectiveOptions.itnLanguage == "auto"
+                    val skipForNativeRumbleDigits = effectiveOptions.rumbleFormatting?.digits == true
                     val text = if (effectiveOptions.itnEnabled && !skipForNativeRumbleDigits) {
                         itnProcessor?.normalize(result.text, itnLanguage) ?: result.text
                     } else result.text

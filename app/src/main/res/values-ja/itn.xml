@@ -1,8 +1,7 @@
 <resources>
     <string name="itn_title">数字とテキストの書式</string>
-    <string name="itn_enable">NeMo の書式変換を有効にする</string>
-    <string name="itn_description">ダウンロードした NeMo ルールで、読み上げた数字、日付、時刻、通貨、単位を変換します。すべてのモデルでオフライン動作します。対応範囲は言語によって異なり、モデル自体の書式設定も引き続き適用されます。出力言語が不明な場合は下で選択してください。パックがない場合や変換に失敗した場合は原文を保持します。</string>
-    <string name="itn_language">書式変換の言語</string>
-    <string name="itn_auto">モデルの出力言語を使用</string>
+    <string name="itn_enable">読み上げた数字をアラビア数字に変換</string>
+    <string name="itn_description">言語を自動判別し、読み上げた数字、パーセント、日付、時刻、通貨、単位をオフラインで変換します。英語と中国語は内蔵されており、「モデル → 言語」で他の対応言語を選択すると自動的にダウンロードされます。</string>
+    <string name="itn_builtin">内蔵</string>
     <string name="itn_packs">ダウンロード可能な言語パック</string>
 </resources>
