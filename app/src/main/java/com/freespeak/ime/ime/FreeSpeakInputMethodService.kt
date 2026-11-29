@@ -8,10 +8,13 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
@@ -21,7 +24,9 @@ import android.view.inputmethod.InputMethodManager
 import android.animation.ValueAnimator
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
@@ -29,7 +34,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnAttach
+import androidx.core.view.doOnPreDraw
 import androidx.core.widget.ImageViewCompat
+import kotlin.math.roundToInt
 import com.freespeak.ime.FreeSpeakApplication
 import com.freespeak.ime.R
 import com.freespeak.ime.audio.AudioRecorder
@@ -63,11 +70,15 @@ class FreeSpeakInputMethodService : InputMethodService() {
 
     // Views
     private var imeRoot: View? = null
-    private var punctRow: View? = null
+    private var quickBarScroll: HorizontalScrollView? = null
+    private var quickBarContainer: LinearLayout? = null
+    private var quickBarItemViews: List<TextView> = emptyList()
+    private var renderedQuickMode: QuickInputMode? = null
     private var bottomRow: View? = null
     private var btnUndo: ImageButton? = null
     private var btnRedo: ImageButton? = null
     private var btnSettings: ImageButton? = null
+    private var btnQuickMode: ImageButton? = null
     private var btnTargetIme: ImageButton? = null
     private var btnCancelRecording: ImageButton? = null
     private var btnSpace: TextView? = null
@@ -79,11 +90,12 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private val undoStack = ArrayDeque<String>()
     private val redoStack = ArrayDeque<String>()
     private var lastTextUsesCjk: Boolean? = null
+    private val quickBarController = QuickInputBarController()
+    private var pendingResetQuickBarScroll = true
     private var tvStatus: TextView? = null
     private var waveformView: VoiceWaveformView? = null
     private var btnMic: ImageButton? = null
     private var btnEnter: TextView? = null
-    private var punctButtons: List<TextView> = emptyList()
 
     // Touch / Recording state
     private var isTapSessionRecording = false
@@ -152,11 +164,15 @@ class FreeSpeakInputMethodService : InputMethodService() {
     override fun onCreateInputView(): View {
         val view = layoutInflater.inflate(R.layout.ime_voice_panel, null)
         imeRoot = view.findViewById(R.id.imeRootContainer)
-        punctRow = view.findViewById(R.id.punctRow)
+        quickBarScroll = view.findViewById(R.id.quickBarScroll)
+        quickBarContainer = view.findViewById(R.id.quickBarContainer)
+        renderedQuickMode = null
+        quickBarItemViews = emptyList()
         bottomRow = view.findViewById(R.id.bottomRow)
         btnUndo = view.findViewById(R.id.btnUndo)
         btnRedo = view.findViewById(R.id.btnRedo)
         btnSettings = view.findViewById(R.id.btnOpenSettings)
+        btnQuickMode = view.findViewById(R.id.btnQuickMode)
         btnTargetIme = view.findViewById(R.id.btnTargetIme)
         btnCancelRecording = view.findViewById(R.id.btnCancelRecording)
         btnSpace = view.findViewById(R.id.btnSpace)
@@ -166,22 +182,10 @@ class FreeSpeakInputMethodService : InputMethodService() {
         btnMic = view.findViewById(R.id.btnMic)
         btnEnter = view.findViewById(R.id.btnEnter)
 
-        punctButtons = listOfNotNull(
-            view.findViewById(R.id.btnPunct1),
-            view.findViewById(R.id.btnPunct2),
-            view.findViewById(R.id.btnPunct3),
-            view.findViewById(R.id.btnPunct4),
-            view.findViewById(R.id.btnPunct5),
-            view.findViewById(R.id.btnPunct6),
-            view.findViewById(R.id.btnPunct7),
-            view.findViewById(R.id.btnPunct8),
-        )
-        punctButtons.forEach { tv ->
-            tv.setOnClickListener { v ->
-                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                clearUndoHistory()
-                currentInputConnection?.commitText(tv.text, 1)
-            }
+        btnQuickMode?.setOnClickListener { v ->
+            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            quickBarController.cycleMode()
+            updateToolbarAndPunctuation(scrollToEnd = true)
         }
 
         val baseBottomPad = view.paddingBottom
@@ -270,7 +274,8 @@ class FreeSpeakInputMethodService : InputMethodService() {
         }
 
         applyPanelTheme()
-        updateToolbarAndPunctuation()
+        pendingResetQuickBarScroll = false
+        updateToolbarAndPunctuation(scrollToEnd = true)
         updateEnterKeyLabel(currentInputEditorInfo)
         updatePanelMode(animate = false)
         return view
@@ -289,8 +294,9 @@ class FreeSpeakInputMethodService : InputMethodService() {
         imeRoot?.setBackgroundColor(palette.panelBg)
         tvStatus?.setTextColor(palette.statusText)
 
-        punctButtons.forEach { tv ->
-            tv.background = ImePanelTheme.pillKeyDrawable(palette.keyBg, palette.keyRipple, density)
+        quickBarContainer?.dividerDrawable = ImePanelTheme.quickBarDividerDrawable(palette.quickBarDivider, density)
+        quickBarItemViews.forEach { tv ->
+            tv.background = ImePanelTheme.quickBarItemDrawable(palette.keyRipple, density)
             tv.setTextColor(palette.keyFg)
         }
         btnSpace?.apply {
@@ -307,7 +313,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
         }
 
         val roundFgTint = ColorStateList.valueOf(palette.roundKeyFg)
-        listOfNotNull(btnUndo, btnRedo, btnSettings, btnTargetIme, btnCancelRecording).forEach { btn ->
+        listOfNotNull(btnUndo, btnRedo, btnSettings, btnQuickMode, btnTargetIme, btnCancelRecording).forEach { btn ->
             btn.background = ImePanelTheme.ovalKeyDrawable(palette.roundKeyBg, palette.keyRipple)
             ImageViewCompat.setImageTintList(btn, roundFgTint)
         }
@@ -344,13 +350,16 @@ class FreeSpeakInputMethodService : InputMethodService() {
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         applyPanelTheme()
+        updateToolbarAndPunctuation(scrollToEnd = true)
     }
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
         applyPanelTheme()
         updateEnterKeyLabel(info)
-        updateToolbarAndPunctuation()
+        val shouldScrollEnd = pendingResetQuickBarScroll && !restarting
+        pendingResetQuickBarScroll = false
+        updateToolbarAndPunctuation(scrollToEnd = shouldScrollEnd)
         app.engineManager.onImeShown(
             preferredModelId = currentSettings.selectedModelId,
             numThreads = currentSettings.cpuThreads,
@@ -375,7 +384,11 @@ class FreeSpeakInputMethodService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
-        if (!restarting) clearUndoHistory()
+        if (!restarting) {
+            clearUndoHistory()
+            quickBarController.resetPairedStates()
+            pendingResetQuickBarScroll = true
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -625,15 +638,87 @@ class FreeSpeakInputMethodService : InputMethodService() {
         }
     }
 
-    private fun updateToolbarAndPunctuation() {
+    private fun updateToolbarAndPunctuation(scrollToEnd: Boolean = false) {
         val useCjkPunct = lastTextUsesCjk
             ?: (resources.configuration.locales[0].language in setOf("zh", "ja"))
-        val symbols = if (useCjkPunct) CJK_PUNCTUATION else LATIN_PUNCTUATION
-        punctButtons.forEachIndexed { idx, tv ->
-            if (idx < symbols.size) tv.text = symbols[idx]
+        quickBarController.updateUseCjk(useCjkPunct)
+
+        val currentMode = quickBarController.mode
+        val palette = currentPalette()
+        btnQuickMode?.apply {
+            setImageResource(currentMode.nextModeIconRes)
+            contentDescription = getString(currentMode.nextModeContentDescRes)
+            ImageViewCompat.setImageTintList(this, ColorStateList.valueOf(palette.roundKeyFg))
+        }
+
+        val container = quickBarContainer
+        if (container != null) {
+            val labels = quickBarController.currentLabels()
+            if (renderedQuickMode != currentMode || quickBarItemViews.size != labels.size) {
+                val density = resources.displayMetrics.density
+                val itemWidthPx = (QUICK_BAR_ITEM_WIDTH_DP * density).roundToInt()
+                val textSizeSp = if (currentMode == QuickInputMode.EMOJI) 19f else 18f
+                val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+
+                container.removeAllViews()
+                container.dividerDrawable = ImePanelTheme.quickBarDividerDrawable(palette.quickBarDivider, density)
+
+                val views = ArrayList<TextView>(labels.size)
+                labels.forEachIndexed { index, label ->
+                    val tv = TextView(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            itemWidthPx,
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                        )
+                        gravity = Gravity.CENTER
+                        includeFontPadding = false
+                        maxLines = 1
+                        typeface = mediumTypeface
+                        setTextSize(TypedValue.COMPLEX_UNIT_SP, textSizeSp)
+                        setTextColor(palette.keyFg)
+                        background = ImePanelTheme.quickBarItemDrawable(palette.keyRipple, density)
+                        text = label
+                        setOnClickListener { v ->
+                            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                            clearUndoHistory()
+                            val tapResult = quickBarController.onItemTapped(index) ?: return@setOnClickListener
+                            currentInputConnection?.commitText(tapResult.committedText, 1)
+                            (v as? TextView)?.text = tapResult.updatedLabel
+                        }
+                    }
+                    container.addView(tv)
+                    views.add(tv)
+                }
+                quickBarItemViews = views
+                renderedQuickMode = currentMode
+            } else {
+                quickBarItemViews.forEachIndexed { idx, tv ->
+                    tv.text = labels[idx]
+                }
+            }
+
+            if (scrollToEnd) {
+                scrollQuickBarToRightEnd()
+            }
         }
 
         updatePanelMode(animate = false)
+    }
+
+    private fun scrollQuickBarToRightEnd() {
+        val scrollView = quickBarScroll ?: return
+        val container = quickBarContainer ?: return
+        if (scrollView.width > 0 && container.width > 0 && !container.isLayoutRequested && !scrollView.isLayoutRequested) {
+            scrollView.scrollTo((container.width - scrollView.width).coerceAtLeast(0), 0)
+            return
+        }
+        container.doOnPreDraw {
+            if (scrollView === quickBarScroll && container === quickBarContainer) {
+                val maxScroll = (container.width - scrollView.width).coerceAtLeast(0)
+                scrollView.scrollTo(maxScroll, 0)
+            }
+        }
+        container.invalidate()
     }
 
     private val isRecordingUi: Boolean
@@ -650,13 +735,25 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private fun updatePanelMode(animate: Boolean = true) {
         val recording = isRecordingUi
         val idleVis = if (recording) View.GONE else View.VISIBLE
-        punctRow?.visibility = idleVis
+        val targetImeVisible = !recording && hasTargetIme()
+        quickBarScroll?.visibility = idleVis
         tvStatus?.visibility = idleVis
         bottomRow?.visibility = idleVis
         btnSettings?.visibility = idleVis
         btnUndo?.visibility = if (!recording && undoStack.isNotEmpty()) View.VISIBLE else View.GONE
         btnRedo?.visibility = if (!recording && redoStack.isNotEmpty()) View.VISIBLE else View.GONE
-        btnTargetIme?.visibility = if (!recording && hasTargetIme()) View.VISIBLE else View.GONE
+        btnTargetIme?.visibility = if (targetImeVisible) View.VISIBLE else View.GONE
+        btnQuickMode?.apply {
+            visibility = idleVis
+            (layoutParams as? FrameLayout.LayoutParams)?.let { lp ->
+                val topDp = if (targetImeVisible) QUICK_MODE_ABOVE_IME_TOP_DP else QUICK_MODE_BOTTOM_TOP_DP
+                val desiredTopPx = (topDp * resources.displayMetrics.density).roundToInt()
+                if (lp.topMargin != desiredTopPx) {
+                    lp.topMargin = desiredTopPx
+                    layoutParams = lp
+                }
+            }
+        }
         btnCancelRecording?.visibility =
             if (recording && !isTranscribingNow) View.VISIBLE else View.GONE
         waveformView?.visibility = if (recording) View.VISIBLE else View.GONE
@@ -833,7 +930,8 @@ class FreeSpeakInputMethodService : InputMethodService() {
         private const val MIC_PILL_DP = 68
         private const val MIC_CIRCLE_DP = 164
         private const val MIC_CENTER_DP = 104f
-        private val CJK_PUNCTUATION = listOf("，", "。", "：", "；", "！", "？", "@", "/")
-        private val LATIN_PUNCTUATION = listOf(",", ".", ":", ";", "!", "?", "@", "/")
+        private const val QUICK_BAR_ITEM_WIDTH_DP = 38f
+        private const val QUICK_MODE_ABOVE_IME_TOP_DP = 116f
+        private const val QUICK_MODE_BOTTOM_TOP_DP = 160f
     }
 }

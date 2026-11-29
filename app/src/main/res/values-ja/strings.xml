@@ -80,6 +80,9 @@
     <string name="ime_key_go">移動</string>
     <string name="ime_key_next">次へ</string>
     <string name="ime_key_done">完了</string>
+    <string name="ime_cd_quick_mode_emoji">絵文字バーに切り替え</string>
+    <string name="ime_cd_quick_mode_number">数字・数式記号バーに切り替え</string>
+    <string name="ime_cd_quick_mode_punct">記号・句読点バーに切り替え</string>
 
     <string name="status_idle_hybrid">タップまたは長押しで話す</string>
     <string name="status_idle_tap">タップして話す</string>

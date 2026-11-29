@@ -196,6 +196,9 @@
     <string name="ime_cd_redo">Redo</string>
     <string name="ime_cd_cancel_recording">Cancel recording</string>
     <string name="ime_cd_target_ime">Switch to preferred keyboard</string>
+    <string name="ime_cd_quick_mode_emoji">Switch quick bar to emoji</string>
+    <string name="ime_cd_quick_mode_number">Switch quick bar to numbers and math</string>
+    <string name="ime_cd_quick_mode_punct">Switch quick bar to punctuation</string>
     <string name="pref_color_scheme">Color Scheme</string>
     <string name="sub_color_scheme_desc">Choose between Android dynamic wallpaper colors and classic black-and-white for the voice panel.</string>
     <string name="color_scheme_dynamic">Android Dynamic Color</string>

@@ -20,6 +20,7 @@ data class ImePanelPalette(
     val keyBg: Int,
     val keyFg: Int,
     val keyRipple: Int,
+    val quickBarDivider: Int,
     val roundKeyBg: Int,
     val roundKeyFg: Int,
     val statusText: Int,
@@ -55,6 +56,7 @@ object ImePanelTheme {
                 keyBg = 0xFFFFFFFF.toInt(),
                 keyFg = 0xFF111111.toInt(),
                 keyRipple = 0x1F000000,
+                quickBarDivider = 0x26111111,
                 roundKeyBg = 0xFFE3E3E3.toInt(),
                 roundKeyFg = 0xFF111111.toInt(),
                 statusText = 0xFF666666.toInt(),
@@ -70,6 +72,7 @@ object ImePanelTheme {
                 keyBg = 0xFF262626.toInt(),
                 keyFg = 0xFFF2F2F2.toInt(),
                 keyRipple = 0x26FFFFFF,
+                quickBarDivider = 0x29FFFFFF,
                 roundKeyBg = 0xFF323232.toInt(),
                 roundKeyFg = 0xFFF2F2F2.toInt(),
                 statusText = 0xFF9E9E9E.toInt(),
@@ -99,6 +102,7 @@ object ImePanelTheme {
                 keyBg = cs.surfaceContainerLowest.toArgb(),
                 keyFg = onSurface,
                 keyRipple = ColorUtils.setAlphaComponent(onSurface, 0x1F),
+                quickBarDivider = ColorUtils.setAlphaComponent(onSurface, 0x24),
                 roundKeyBg = cs.secondaryContainer.toArgb(),
                 roundKeyFg = cs.onSecondaryContainer.toArgb(),
                 statusText = cs.onSurfaceVariant.toArgb(),
@@ -116,6 +120,7 @@ object ImePanelTheme {
                 keyBg = cs.surfaceContainerHigh.toArgb(),
                 keyFg = onSurface,
                 keyRipple = ColorUtils.setAlphaComponent(onSurface, 0x24),
+                quickBarDivider = ColorUtils.setAlphaComponent(onSurface, 0x29),
                 roundKeyBg = cs.secondaryContainer.toArgb(),
                 roundKeyFg = cs.onSecondaryContainer.toArgb(),
                 statusText = cs.onSurfaceVariant.toArgb(),
@@ -125,6 +130,26 @@ object ImePanelTheme {
                 micCancelBg = cs.errorContainer.toArgb(),
                 micCancelFg = cs.onErrorContainer.toArgb(),
             )
+        }
+    }
+
+    fun quickBarItemDrawable(rippleColor: Int, density: Float): Drawable {
+        val radius = 8f * density
+        val mask = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radius
+            setColor(0xFFFFFFFF.toInt())
+        }
+        return RippleDrawable(ColorStateList.valueOf(rippleColor), null, mask)
+    }
+
+    fun quickBarDividerDrawable(dividerColor: Int, density: Float): Drawable {
+        val widthPx = (1f * density).toInt().coerceAtLeast(1)
+        val heightPx = (28f * density).toInt().coerceAtLeast(1)
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            setSize(widthPx, heightPx)
+            setColor(dividerColor)
         }
     }
 
