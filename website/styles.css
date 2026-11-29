@@ -185,37 +185,25 @@ h3 em {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.brand-mark {
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  border: 1px solid var(--border-strong);
-  display: grid;
-  place-items: center;
-  background: #000000;
   flex-shrink: 0;
 }
 
-.brand-name {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 3px;
-  font-weight: 500;
+.brand-logo {
+  height: 44px;
+  width: auto;
+  display: block;
 }
 
-.brand-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--nothing-red);
-  display: inline-block;
+.brand-logo-light {
+  display: none;
+}
+
+[data-theme="light"] .brand-logo-dark {
+  display: none;
+}
+
+[data-theme="light"] .brand-logo-light {
+  display: block;
 }
 
 .nav-links {
