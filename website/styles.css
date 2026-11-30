@@ -231,6 +231,66 @@ h3 em {
   gap: 8px;
 }
 
+.mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.mobile-menu-btn:hover {
+  border-color: var(--border-strong);
+}
+
+.mobile-nav-drawer {
+  display: none;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 14px 0 18px;
+}
+
+.mobile-nav-drawer.is-open {
+  display: block;
+}
+
+.mobile-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mobile-nav-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px;
+  border-bottom: 1px dashed var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
+.mobile-nav-list a:last-child {
+  border-bottom: none;
+}
+
+.mobile-nav-list a:active,
+.mobile-nav-list a:hover {
+  color: var(--text);
+}
+
 .chip-control {
   display: inline-flex;
   align-items: center;
@@ -353,10 +413,19 @@ h3 em {
   align-items: center;
 }
 
+.hero-grid > *,
+.bento-grid > *,
+.models-grid > *,
+.compromise-grid > *,
+.arch-layout > * {
+  min-width: 0;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  max-width: 100%;
   padding: 7px 14px;
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
@@ -367,6 +436,7 @@ h3 em {
 .led-dot {
   width: 8px;
   height: 8px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: var(--nothing-red);
   box-shadow: 0 0 10px var(--nothing-red);
@@ -800,11 +870,23 @@ html[lang^="zh"] .flaw-card h3 {
 
 .itn-spoken {
   color: var(--text-secondary);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .itn-out {
   color: var(--text);
   font-weight: 500;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.vad-legend {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 12px;
 }
 
 .vad-bars {
@@ -1229,29 +1311,362 @@ html[lang^="zh"] .flaw-card h3 {
 }
 
 @media (max-width: 720px) {
-  .nav-links {
+  .container {
+    width: calc(100% - 28px);
+  }
+
+  /* Compact, zero-overflow mobile header */
+  .nav-inner {
+    height: 58px;
+    gap: 8px;
+  }
+
+  .brand-logo {
+    height: 28px;
+  }
+
+  .nav-links,
+  .nav-github-btn,
+  #themeLabel {
     display: none;
   }
 
+  #themeToggle {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .lang-switch {
+    height: 34px;
+    padding: 2px;
+    font-size: 10.5px;
+  }
+
+  .lang-switch a {
+    padding: 4px 8px;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+  }
+
+  /* Hero section tuned for portrait phone viewports */
   .hero {
-    padding: 40px 0 44px;
+    padding: 24px 0 36px;
+  }
+
+  .hero-grid {
+    gap: 32px;
+  }
+
+  .status-pill {
+    padding: 6px 11px;
+    gap: 8px;
+    margin-bottom: 18px;
+    border-radius: 14px;
+  }
+
+  .status-pill .mono-label {
+    font-size: 9.5px;
+    letter-spacing: 0.07em;
+    line-height: 1.4;
+  }
+
+  .hero-title {
+    font-size: clamp(2.45rem, 10.8vw, 3.25rem);
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+
+  html[lang^="zh"] .hero-title {
+    font-size: clamp(2.15rem, 9.2vw, 2.8rem);
+    line-height: 1.18;
+  }
+
+  .hero-subtitle {
+    font-size: 0.96rem;
+    line-height: 1.62;
+    margin-bottom: 22px;
+  }
+
+  /* Thumb-friendly mobile CTA layout: primary full-width, secondary 2-up */
+  .hero-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .hero-cta-row .btn {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    font-size: 11px;
+  }
+
+  .hero-cta-row .btn-red {
+    grid-column: 1 / -1;
+    height: 48px;
+    font-size: 12px;
+  }
+
+  /* Compact 3-column horizontal telemetry bar instead of tall vertical stack */
+  .hero-telemetry {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: 16px;
+  }
+
+  .telemetry-cell {
+    padding: 12px 10px;
+  }
+
+  .telemetry-val {
+    font-size: 1.55rem;
+    gap: 3px;
+  }
+
+  .telemetry-val .unit {
+    font-size: 9.5px;
+  }
+
+  .telemetry-cell .mono-label {
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+    line-height: 1.35;
+  }
+
+  /* Scale phone bezel so full recording fits comfortably in one mobile screen */
+  .phone-chassis {
+    width: min(276px, 78vw);
+    padding: 8px;
+    border-radius: 36px;
+  }
+
+  .phone-screen-video,
+  .phone-screen-video video {
+    border-radius: 28px;
+  }
+
+  .phone-screen-video {
+    clip-path: inset(0 round 28px);
+  }
+
+  .phone-caption {
+    margin-top: 10px;
+    font-size: 10px;
+  }
+
+  /* Smooth horizontal touch-scroll spec ticker */
+  .spec-strip {
+    padding: 12px 0;
+  }
+
+  .spec-strip-inner {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 20px;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    font-size: 10.5px;
+  }
+
+  .spec-strip-inner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .spec-strip-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Sections & Typography scale */
+  .section {
+    padding: 52px 0;
+  }
+
+  .section-head {
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .section-index {
+    font-size: 10.5px;
+    margin-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: clamp(1.95rem, 8.2vw, 2.45rem);
+  }
+
+  html[lang^="zh"] .section-title {
+    font-size: clamp(1.7rem, 7.2vw, 2.15rem);
+  }
+
+  .section-desc {
+    font-size: 0.92rem;
   }
 
   .compromise-grid,
   .models-grid {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .hero-telemetry {
-    grid-template-columns: 1fr;
-  }
-
-  .section {
-    padding: 64px 0;
+  .bento-grid {
+    gap: 14px;
   }
 
   .n-card,
+  .flaw-card,
+  .model-card,
   .answer-banner {
-    padding: 22px;
+    padding: 20px 18px;
+    border-radius: 20px;
+  }
+
+  .n-card-meta {
+    margin-bottom: 14px;
+    font-size: 10px;
+  }
+
+  .n-card h3,
+  .answer-banner h3 {
+    font-size: 1.55rem;
+  }
+
+  html[lang^="zh"] .n-card h3,
+  html[lang^="zh"] .answer-banner h3 {
+    font-size: 1.35rem;
+  }
+
+  .bento-visual {
+    margin-top: 16px;
+    padding: 12px 14px;
+    font-size: 11px;
+  }
+
+  /* Prevent orphaned arrows in air-gap flow on narrow screens */
+  .airgap-flow {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .airgap-flow > span:not(.airgap-node) {
+    display: none;
+  }
+
+  .airgap-node {
+    text-align: center;
+    padding: 8px 8px;
+    font-size: 10.5px;
+  }
+
+  .vad-legend {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+
+  /* Single-row touch-scrollable model filter tabs */
+  .filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-inline: -14px;
+    padding-inline: 14px;
+    padding-bottom: 4px;
+    margin-bottom: 18px;
+  }
+
+  .filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .filter-btn {
+    flex-shrink: 0;
+    padding: 8px 13px;
+    font-size: 10.5px;
+  }
+
+  .model-name {
+    font-size: 1.48rem;
+  }
+
+  .open-hub-note {
+    padding: 18px;
+    font-size: 0.88rem;
+  }
+
+  /* Architecture & Terminal on mobile */
+  .pipeline-step {
+    grid-template-columns: 38px 1fr;
+    gap: 12px;
+    padding: 14px 15px;
+  }
+
+  .terminal-card {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .code-block {
+    padding: 40px 14px 14px;
+  }
+
+  .code-block pre {
+    font-size: 11.5px;
+    line-height: 1.65;
+  }
+
+  /* Closing CTA & Footer */
+  .cta-section {
+    padding: 52px 0;
+  }
+
+  .cta-box {
+    padding: 38px 20px;
+    border-radius: 24px;
+  }
+
+  .cta-box h2 {
+    font-size: clamp(2.05rem, 8.8vw, 2.7rem);
+  }
+
+  .cta-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cta-actions .btn {
+    width: 100%;
+  }
+
+  .site-footer {
+    padding: 30px 0 calc(36px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .footer-links {
+    gap: 14px 20px;
+  }
+}
+
+@media (max-width: 370px) {
+  .brand-logo {
+    height: 24px;
+  }
+
+  .telemetry-val {
+    font-size: 1.35rem;
   }
 }

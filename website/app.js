@@ -24,7 +24,33 @@
     });
   }
 
-  // 2. Model Catalog Filter
+  // 2. Mobile Navigation Drawer
+  const menuBtn = document.getElementById("mobileMenuBtn");
+  const menuDrawer = document.getElementById("mobileNavDrawer");
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !menuDrawer) return;
+    menuDrawer.classList.toggle("is-open", open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.textContent = open ? "✕" : "≡";
+  }
+
+  if (menuBtn && menuDrawer) {
+    menuBtn.addEventListener("click", () => {
+      const isOpen = menuDrawer.classList.contains("is-open");
+      setMenuOpen(!isOpen);
+    });
+
+    menuDrawer.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 720) setMenuOpen(false);
+    });
+  }
+
+  // 3. Model Catalog Filter
   const filterBtns = document.querySelectorAll("[data-filter]");
   const modelCards = document.querySelectorAll("[data-categories]");
 
@@ -39,7 +65,7 @@
     });
   });
 
-  // 3. Copy Build Commands
+  // 4. Copy Build Commands
   const copyBtn = document.getElementById("copyBuildCmd");
   const buildCode = document.getElementById("buildCmdText");
 

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="../styles.css?v=4" />
+  <link rel="stylesheet" href="../styles.css?v=5" />
 </head>
 <body>
   <!-- ======================== STICKY NAVIGATION ======================== -->
@@ -43,10 +43,22 @@
           <a href="./" class="active" aria-current="page">中文</a>
         </div>
 
-        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm nav-github-btn">
           GitHub ↗
         </a>
+
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mobileNavDrawer">≡</button>
       </div>
+    </div>
+
+    <div id="mobileNavDrawer" class="mobile-nav-drawer">
+      <nav class="container mobile-nav-list" aria-label="移动端导航">
+        <a href="#why"><span>[01] 设计初衷</span><span>→</span></a>
+        <a href="#features"><span>[02] 核心特性</span><span>→</span></a>
+        <a href="#models"><span>[03] 模型矩阵</span><span>→</span></a>
+        <a href="#architecture"><span>[04] 架构与编译</span><span>→</span></a>
+        <a href="https://github.com/JonasGlacier/FreeSpeak" target="_blank" rel="noopener noreferrer"><span>GitHub 开源仓库</span><span>↗</span></a>
+      </nav>
     </div>
   </header>
 
@@ -264,7 +276,7 @@
                 <span class="speech" style="height: 55%"></span><span class="speech" style="height: 92%"></span><span class="speech" style="height: 70%"></span><span class="speech" style="height: 42%"></span>
                 <span class="trimmed"></span><span class="trimmed"></span>
               </div>
-              <div class="mono-label" style="margin-top: 8px; display: flex; justify-content: space-between;">
+              <div class="mono-label vad-legend">
                 <span>白色：保留完整语句</span>
                 <span style="color: var(--nothing-red);">红色：自动剔除静音留白</span>
               </div>
@@ -651,6 +663,6 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk</pre>
     </div>
   </footer>
 
-  <script src="../app.js?v=2"></script>
+  <script src="../app.js?v=3"></script>
 </body>
 </html>
