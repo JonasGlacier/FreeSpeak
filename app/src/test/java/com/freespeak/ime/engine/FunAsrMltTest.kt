@@ -25,7 +25,8 @@ class FunAsrMltTest {
         assertEquals("语音转写成越南语：", FunAsrMltLanguages.transcriptionPrompt("vi"))
         assertEquals("语音转写：", FunAsrMltLanguages.transcriptionPrompt("auto"))
         assertEquals("语音转写：", FunAsrMltLanguages.transcriptionPrompt("de"))
-        assertEquals(emptyList<Any>(), ModelOptions.specsFor(original))
+        val nanoChoices = (ModelOptions.specsFor(original).single { it.key == ModelOptions.LANGUAGE } as ChoiceModelOption).choices
+        assertEquals(listOf("auto", "en", "zh", "yue", "ja"), nanoChoices)
     }
 
     @Test

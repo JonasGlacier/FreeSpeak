@@ -70,7 +70,8 @@ class ModelOptionsTest {
         val sense = ModelOptions.specsFor(builtin("sense-voice-small-int8")).map { it.key }
         assertEquals(listOf(ModelOptions.LANGUAGE), sense)
 
-        assertTrue(ModelOptions.specsFor(builtin("fun-asr-nano-int8")).isEmpty())
+        val funNano = ModelOptions.specsFor(builtin("fun-asr-nano-int8")).first() as ChoiceModelOption
+        assertEquals(listOf("auto", "en", "zh", "yue", "ja"), funNano.choices)
     }
 
     @Test

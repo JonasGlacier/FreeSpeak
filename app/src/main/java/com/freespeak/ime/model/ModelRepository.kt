@@ -320,7 +320,8 @@ class ModelRepository(private val context: Context) {
                     }
                 }
 
-                val finalizedManifest = if (manifest.files.any { it.extractArchive || isArchiveFileName(it.relativePath) }) {
+                val isArchiveInstall = manifest.files.any { it.extractArchive || isArchiveFileName(it.relativePath) }
+                val finalizedManifest = if (isArchiveInstall) {
                     ModelManifestCodec.inferOrLoadManifest(
                         modelDir = modelDir,
                         fallbackId = manifest.id,
@@ -333,6 +334,19 @@ class ModelRepository(private val context: Context) {
 
                 File(modelDir, ModelManifestCodec.MANIFEST_FILE_NAME)
                     .writeText(ModelManifestCodec.encodeManifest(finalizedManifest))
+
+                if (!isArchiveInstall && manifest.files.isNotEmpty()) {
+                    val keepPaths = manifest.files.map { it.relativePath }.toSet() + ModelManifestCodec.MANIFEST_FILE_NAME
+                    modelDir.walkBottomUp().forEach { file ->
+                        if (file == modelDir) return@forEach
+                        if (file.isFile) {
+                            val rel = file.relativeTo(modelDir).invariantSeparatorsPath
+                            if (rel !in keepPaths) file.delete()
+                        } else if (file.isDirectory && file.listFiles().isNullOrEmpty()) {
+                            file.delete()
+                        }
+                    }
+                }
 
                 clearTransientState(manifest.id)
                 refreshLocalInventory()

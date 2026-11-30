@@ -17,9 +17,13 @@ object BuiltinModelCatalog {
 
     private const val SENSE_VOICE_REPO = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
     private const val SENSE_VOICE_REVISION = "2365baeacb507f821a0c8120fcee3d484dba7a07"
+    private const val FUN_ASR_NANO_REPO = "csukuangfj/sherpa-onnx-funasr-nano-int8-2025-12-30"
+    private const val FUN_ASR_NANO_REVISION = "6f16bd378457e13f36ccf3910df9017f96c346fb"
+    private const val FUN_ASR_NANO_UPSTREAM_REPO = "FunAudioLLM/Fun-ASR-Nano-2512"
+    private const val FUN_ASR_NANO_UPSTREAM_REVISION = "272c57b82523ada6fd87095e955f8e29100979ab"
 
     fun featureTagResIds(modelId: String): List<Int> = when (modelId) {
-        "fun-asr-nano-int8" -> listOf(R.string.tag_fast, R.string.tag_dialects, R.string.tag_no_punctuation)
+        "fun-asr-nano-int8" -> listOf(R.string.tag_dialects, R.string.tag_high_accuracy)
         FUN_ASR_MLT_ID -> listOf(R.string.tag_dialects, R.string.tag_high_accuracy)
         "sense-voice-small-int8" -> listOf(R.string.tag_fast, R.string.tag_compact)
         "qwen3-asr-0.6b-int8" -> listOf(R.string.tag_high_accuracy, R.string.tag_code_switching)
@@ -268,35 +272,58 @@ object BuiltinModelCatalog {
         funAsrMlt,
         ModelManifest(
             id = "fun-asr-nano-int8",
-            supportsLanguageHint = false,
+            supportsLanguageHint = true,
             optional = true,
             name = "Fun-ASR-Nano",
-            description = "Compact multilingual & dialect model by FunAudioLLM without punctuation.",
+            description = "Full 0.8B LLM speech model by FunAudioLLM for Chinese (7 dialects & 26 accents), English and Japanese with natural punctuation.",
             engineType = EngineType.FUN_ASR_ONNX,
-            version = "2512-int8",
-            sizeBytes = 264_471_717L,
-            languages = listOf("auto", "zh", "en", "yue", "ja", "ko"),
+            version = "2512-llm-int8",
+            sizeBytes = 996_520_286L,
+            languages = listOf("auto", "zh", "en", "yue", "ja"),
             quantization = "INT8",
-            recommendedRamMb = 600,
-            tags = listOf("Fast", "Chinese dialects", "No punctuation"),
+            recommendedRamMb = 2304,
+            sourceRepo = FUN_ASR_NANO_REPO,
+            sourceRevision = FUN_ASR_NANO_REVISION,
+            tags = listOf("Chinese dialects", "High accuracy"),
             files = listOf(
                 ModelFileEntry(
-                    relativePath = "model.int8.onnx",
-                    url = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17/resolve/main/model.int8.onnx",
+                    relativePath = "encoder_adaptor.int8.onnx",
+                    url = "https://huggingface.co/$FUN_ASR_NANO_REPO/resolve/$FUN_ASR_NANO_REVISION/encoder_adaptor.int8.onnx",
+                    sizeBytes = 237_792_748L,
+                    sha256 = "f36dea2e30fbc33b5db1d7a7265cc976c5e5586c77b042d5adb1ad27c72db422",
                 ),
                 ModelFileEntry(
-                    relativePath = "tokens.txt",
-                    url = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-funasr-nano-int8-2025-12-17/resolve/main/tokens.txt",
+                    relativePath = "embedding.int8.onnx",
+                    url = "https://huggingface.co/$FUN_ASR_NANO_REPO/resolve/$FUN_ASR_NANO_REVISION/embedding.int8.onnx",
+                    sizeBytes = 155_584_380L,
+                    sha256 = "95e61cd0c9c3b9543339a4cf973c95c116815e745ccc1e0285cbd81f76d18644",
+                ),
+                ModelFileEntry(
+                    relativePath = "llm.int8.onnx",
+                    url = "https://huggingface.co/$FUN_ASR_NANO_REPO/resolve/$FUN_ASR_NANO_REVISION/llm.int8.onnx",
+                    sizeBytes = 600_356_593L,
+                    sha256 = "dfbf9aa3be41bccc257587f151e15c63fbe1b549f2b517f5ccd5bdce3bf4322a",
+                ),
+                ModelFileEntry(
+                    relativePath = "tokenizer/vocab.json",
+                    url = "https://huggingface.co/$FUN_ASR_NANO_REPO/resolve/$FUN_ASR_NANO_REVISION/Qwen3-0.6B/vocab.json",
+                    sizeBytes = 2_776_833L,
+                    sha256 = "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+                ),
+                ModelFileEntry(
+                    relativePath = "tokenizer/tokenizer_config.json",
+                    url = "https://huggingface.co/$FUN_ASR_NANO_UPSTREAM_REPO/resolve/$FUN_ASR_NANO_UPSTREAM_REVISION/Qwen3-0.6B/tokenizer_config.json",
+                    sizeBytes = 9_732L,
+                    sha256 = "d5d09f07b48c3086c508b30d1c9114bd1189145b74e982a265350c923acd8101",
                 ),
             ),
             runtimeConfig = ModelRuntimeConfig(
-                primaryModelFile = "model.int8.onnx",
-                vocabFile = "tokens.txt",
-                numMels = 80,
-                lfrWindowSize = 7,
-                lfrWindowShift = 6,
-                upscaleSamples = true,
-                blankId = 60514,
+                encoderFile = "encoder_adaptor.int8.onnx",
+                embeddingFile = "embedding.int8.onnx",
+                decoderFile = "llm.int8.onnx",
+                vocabFile = "tokenizer/vocab.json",
+                maxDecoderContext = 512,
+                maxNewTokens = 256,
             ),
         ),
         ModelManifest(
