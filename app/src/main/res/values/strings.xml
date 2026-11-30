@@ -99,20 +99,28 @@
     <string name="model_downloading_format">%1$s · %2$d / %3$d MB (%4$s)</string>
     <string name="model_extracting">Extracting model files…</string>
 
-    <!-- Model Tags -->
-    <string name="tag_fast">Fast</string>
-    <string name="tag_high_accuracy">High accuracy</string>
     <string name="status_input_too_long">Recording is too long for this model. Try a shorter clip.</string>
     <string name="status_output_limited">Partial transcription · model limit reached</string>
-    <string name="tag_compact">Compact</string>
-    <string name="tag_low_ram">Low RAM</string>
-    <string name="tag_dialects">Chinese dialects</string>
-    <string name="tag_code_switching">Code-switching</string>
-    <string name="tag_speech_translation">Translation</string>
-    <string name="tag_no_punctuation">No punctuation</string>
-    <string name="tag_digits">Number digits</string>
-    <string name="tag_filler_removal">Filler removal</string>
-    <string name="tag_clean_mode">Clean mode</string>
+
+    <!-- Model Details & Curated Descriptions -->
+    <string name="model_detail_engine">Engine</string>
+    <string name="model_detail_size">Size</string>
+    <string name="model_detail_quantization">Precision</string>
+    <string name="model_detail_ram">Recommended RAM</string>
+    <string name="model_detail_ram_mb">≥ %1$s</string>
+    <string name="model_detail_languages">Languages (%1$d)</string>
+    <string name="model_detail_source">Source</string>
+    <string name="model_detail_options">Model settings</string>
+
+    <string name="model_desc_qwen3_asr_0_6b">Alibaba Qwen team\'s 0.6B multimodal speech model built on Qwen3-Omni. Delivers strong accuracy across Chinese, Cantonese, English, Japanese, Korean, and major European languages, with natural punctuation and seamless bilingual code-switching.</string>
+    <string name="model_desc_canary_1b_v2_q4_k">NVIDIA NeMo\'s 1B FastConformer model quantized to 4-bit GGUF. Transcribes 25 European languages with punctuation and supports bidirectional speech translation with English while keeping memory footprint low.</string>
+    <string name="model_desc_fun_asr_mlt_nano">FunAudioLLM\'s 0.8B multilingual LLM-ASR model pairing an audio encoder with a Qwen3-0.6B decoder. Covers 31 East Asian, Southeast Asian, and European languages with strong noise robustness and natural punctuation.</string>
+    <string name="model_desc_fun_asr_nano">FunAudioLLM\'s full 0.8B LLM-ASR model (encoder + Qwen3-0.6B decoder) tailored for Chinese—including 7 major dialects and 26 regional accents—plus English and Japanese, with far-field noise robustness, lyric recognition, and natural punctuation.</string>
+    <string name="model_desc_sense_voice_small">FunAudioLLM\'s lightweight non-autoregressive single-graph CTC model for Mandarin, Cantonese, English, Japanese, and Korean. Runs in a single pass with ultra-low latency, low RAM usage, automatic language detection, and native punctuation.</string>
+    <string name="model_desc_canary_180m_flash">NVIDIA\'s compact 180M FastConformer model for English, German, French, and Spanish. Offers fast offline transcription and bidirectional speech translation with English in a sub-200 MB download.</string>
+    <string name="model_desc_canary_1b_v2_int8">8-bit ONNX build of NVIDIA\'s 1B Canary v2 covering 25 European languages and bidirectional English speech translation. Retains higher weight precision than Q4_K GGUF at the cost of a larger download and higher RAM usage.</string>
+    <string name="model_desc_rumble_2_flash">Reson8\'s 0.5B Qwen3-ASR model (14-layer decoder) supporting 45 languages. Features built-in formatting tokens that let you toggle digit conversion, filler-word removal, and repetition cleanup in model settings.</string>
+    <string name="model_desc_fluid_speech_pro">FluidVoice Labs\' 0.63B FastConformer-TDT model (CC BY 4.0) for automatic recognition across 25 European languages. Ships with dual standard and Clean Mode graphs to strip spoken fillers and false starts on the fly.</string>
 
     <!-- Sub-screen: Download Source & Custom Models -->
     <string name="sub_mirror_desc">Configure model download mirrors, import offline archives, or subscribe to community JSON model feeds.</string>

@@ -22,23 +22,24 @@ object BuiltinModelCatalog {
     private const val FUN_ASR_NANO_UPSTREAM_REPO = "FunAudioLLM/Fun-ASR-Nano-2512"
     private const val FUN_ASR_NANO_UPSTREAM_REVISION = "272c57b82523ada6fd87095e955f8e29100979ab"
 
-    fun featureTagResIds(modelId: String): List<Int> = when (modelId) {
-        "fun-asr-nano-int8" -> listOf(R.string.tag_dialects, R.string.tag_high_accuracy)
-        FUN_ASR_MLT_ID -> listOf(R.string.tag_dialects, R.string.tag_high_accuracy)
-        "sense-voice-small-int8" -> listOf(R.string.tag_fast, R.string.tag_compact)
-        "qwen3-asr-0.6b-int8" -> listOf(R.string.tag_high_accuracy, R.string.tag_code_switching)
-        "canary-180m-flash-int8" -> listOf(R.string.tag_speech_translation, R.string.tag_compact)
-        "canary-1b-v2-q4_k" -> listOf(R.string.tag_speech_translation, R.string.tag_low_ram)
-        "canary-1b-v2-int8" -> listOf(R.string.tag_speech_translation, R.string.tag_high_accuracy)
-        "rumble-2-flash-int8" -> listOf(R.string.tag_digits, R.string.tag_filler_removal)
-        "fluid-speech-pro-int8" -> listOf(R.string.tag_clean_mode, R.string.tag_filler_removal)
-        else -> emptyList()
+    @androidx.annotation.StringRes
+    fun descriptionResId(modelId: String): Int? = when (modelId) {
+        "qwen3-asr-0.6b-int8" -> R.string.model_desc_qwen3_asr_0_6b
+        "canary-1b-v2-q4_k" -> R.string.model_desc_canary_1b_v2_q4_k
+        FUN_ASR_MLT_ID -> R.string.model_desc_fun_asr_mlt_nano
+        "fun-asr-nano-int8" -> R.string.model_desc_fun_asr_nano
+        "sense-voice-small-int8" -> R.string.model_desc_sense_voice_small
+        "canary-180m-flash-int8" -> R.string.model_desc_canary_180m_flash
+        "canary-1b-v2-int8" -> R.string.model_desc_canary_1b_v2_int8
+        "rumble-2-flash-int8" -> R.string.model_desc_rumble_2_flash
+        "fluid-speech-pro-int8" -> R.string.model_desc_fluid_speech_pro
+        else -> null
     }
 
     val canary = ModelManifest(
         id = "canary-180m-flash-int8",
         name = "Canary 180M Flash",
-        description = "Offline transcription in English, German, Spanish and French, with bidirectional speech translation between English and the other three languages.",
+        description = "NVIDIA's compact 180M FastConformer model for English, German, French, and Spanish. Offers fast offline transcription and bidirectional speech translation with English in a sub-200 MB download.",
         engineType = EngineType.CANARY_ONNX,
         version = "180m-flash-int8",
         languages = CanaryLanguages.supported,
@@ -49,7 +50,6 @@ object BuiltinModelCatalog {
         sourceRevision = CANARY_REVISION,
         supportsLanguageHint = true,
         optional = true,
-        tags = listOf("Translation", "Compact"),
         files = listOf(
             canaryFile("encoder.int8.onnx", 132_678_643L, "7a75b4e2a5857a6dcc0819503bbe3fad66943db4a3ccf21d3f27c633667d303f"),
             canaryFile("decoder.int8.onnx", 74_437_848L, "e41a2ab9c0c2fe81a1e8ade5a45fb02a74bc4db7d1f91b89a54a25e2cf79cba2"),
@@ -65,7 +65,7 @@ object BuiltinModelCatalog {
     private val canaryV2Onnx = canary.copy(
         id = "canary-1b-v2-int8",
         name = "Canary 1B v2 (ONNX INT8)",
-        description = "25 European languages. Transcription and bidirectional speech translation with English.",
+        description = "8-bit ONNX build of NVIDIA's 1B Canary v2 covering 25 European languages and bidirectional English speech translation. Retains higher weight precision than Q4_K GGUF at the cost of a larger download and higher RAM usage.",
         version = "1b-v2-int8",
         sizeBytes = 1_416_509_464L,
         languages = CanaryLanguages.v2,
@@ -73,7 +73,6 @@ object BuiltinModelCatalog {
         sourceRepo = "Sarphix/canary-1b-v2-sherpa-onnx-int8",
         sourceRevision = "7d513cd4f39f6c7dc75c13a284b5e345b37f6198",
         optional = true,
-        tags = listOf("Translation", "High accuracy"),
     ).let { model ->
         fun file(name: String, bytes: Long, hash: String) = canaryFile(name, bytes, hash, model.sourceRepo!!, model.sourceRevision!!)
         model.copy(files = listOf(
@@ -89,6 +88,7 @@ object BuiltinModelCatalog {
     private val canaryV2Gguf = canaryV2Onnx.copy(
         id = "canary-1b-v2-q4_k",
         name = "Canary 1B v2 (GGUF Q4_K)",
+        description = "NVIDIA NeMo's 1B FastConformer model quantized to 4-bit GGUF. Transcribes 25 European languages with punctuation and supports bidirectional speech translation with English while keeping memory footprint low.",
         engineType = EngineType.CANARY_GGUF,
         version = "1b-v2-q4_k",
         sizeBytes = 610_746_016L,
@@ -97,7 +97,6 @@ object BuiltinModelCatalog {
         sourceRepo = CANARY_GGUF_REPO,
         sourceRevision = CANARY_GGUF_REVISION,
         optional = false,
-        tags = listOf("Translation", "Low RAM"),
         files = listOf(canaryFile(CANARY_GGUF_FILE, 610_746_016L,
             "5027f74ba0eb9bb707b14a11c7a68510a704748bb392e5f3af45115329ee501d", CANARY_GGUF_REPO, CANARY_GGUF_REVISION)),
         runtimeConfig = ModelRuntimeConfig(primaryModelFile = CANARY_GGUF_FILE, numMels = 128),
@@ -115,7 +114,7 @@ object BuiltinModelCatalog {
     private val rumble = ModelManifest(
         id = "rumble-2-flash-int8",
         name = "Rumble-2-Flash",
-        description = "Multilingual transcription with controls for digits, filler words and repeated words.",
+        description = "Reson8's 0.5B Qwen3-ASR model (14-layer decoder) supporting 45 languages. Features built-in formatting tokens that let you toggle digit conversion, filler-word removal, and repetition cleanup in model settings.",
         engineType = EngineType.QWEN3_ASR,
         version = "2-flash-int8",
         sizeBytes = 656_199_213L,
@@ -128,7 +127,6 @@ object BuiltinModelCatalog {
         optional = true,
         sourceRepo = RUMBLE_REPO,
         sourceRevision = RUMBLE_REVISION,
-        tags = listOf("Number digits", "Filler removal"),
         files = listOf(
             rumbleFile("conv_frontend.onnx", 44_148_280L, "00c48c47db2937884636a3d99f23166390088e8c939ff7e9e803e69b8af4c0b5"),
             rumbleFile("encoder.int8.onnx", 182_491_662L, "e6b4847992553dfa57bffda161b8c62d0af79c952c73269e6a2f6dc887f3e5dd"),
@@ -169,7 +167,7 @@ object BuiltinModelCatalog {
     private val fluidSpeech = ModelManifest(
         id = "fluid-speech-pro-int8",
         name = "Fluid Speech Pro",
-        description = "Fluid Speech Pro by FluidVoice (CC BY 4.0). Automatic transcription in 25 European languages with optional clean mode.",
+        description = "FluidVoice Labs' 0.63B FastConformer-TDT model (CC BY 4.0) for automatic recognition across 25 European languages. Ships with dual standard and Clean Mode graphs to strip spoken fillers and false starts on the fly.",
         engineType = EngineType.FLUID_TDT,
         version = "1.0-int8",
         sizeBytes = fluidFiles.sumOf { requireNotNull(it.sizeBytes) },
@@ -180,7 +178,6 @@ object BuiltinModelCatalog {
         sourceRepo = FLUID_REPO,
         sourceRevision = FLUID_REVISION,
         optional = true,
-        tags = listOf("Clean mode", "Filler removal"),
     )
 
     private const val FUN_ASR_MLT_REPO = "luigi000/fun-asr-mlt-nano-onnx-int8-1024"
@@ -200,7 +197,7 @@ object BuiltinModelCatalog {
     private val funAsrMlt = ModelManifest(
         id = FUN_ASR_MLT_ID,
         name = "Fun-ASR-MLT-Nano",
-        description = "31-language FunAudioLLM model, converted to sherpa-onnx INT8 by luigi000.",
+        description = "FunAudioLLM's 0.8B multilingual LLM-ASR model pairing an audio encoder with a Qwen3-0.6B decoder. Covers 31 East Asian, Southeast Asian, and European languages with strong noise robustness and natural punctuation.",
         engineType = EngineType.FUN_ASR_ONNX,
         version = "2512-int8-1024",
         sizeBytes = mltFiles.sumOf { requireNotNull(it.sizeBytes) },
@@ -210,7 +207,6 @@ object BuiltinModelCatalog {
         sourceRevision = FUN_ASR_MLT_REVISION,
         supportsLanguageHint = true,
         files = mltFiles,
-        tags = listOf("Chinese dialects", "High accuracy"),
         runtimeConfig = ModelRuntimeConfig(
             encoderFile = "encoder_adaptor.int8.onnx",
             embeddingFile = "embedding.int8.onnx",
@@ -226,14 +222,14 @@ object BuiltinModelCatalog {
             id = "qwen3-asr-0.6b-int8",
             supportsLanguageHint = true,
             name = "Qwen3-ASR-0.6B",
-            description = "Flagship 0.6B multimodal speech model with strong mixed-language and natural punctuation accuracy.",
+            description = "Alibaba Qwen team's 0.6B multimodal speech model built on Qwen3-Omni. Delivers strong accuracy across Chinese, Cantonese, English, Japanese, Korean, and major European languages, with natural punctuation and seamless bilingual code-switching.",
             engineType = EngineType.QWEN3_ASR,
             version = "2026.03-int8",
             sizeBytes = 985_343_494L,
             languages = listOf("auto", "zh", "en", "yue", "ja", "ko", "fr", "de", "es", "ru"),
             quantization = "INT8",
             recommendedRamMb = 1800,
-            tags = listOf("High accuracy", "Code-switching"),
+            sourceRepo = "csukuangfj2/sherpa-onnx-qwen3-asr-0.6B-int8-2026-03-25",
             files = listOf(
                 ModelFileEntry(
                     relativePath = "conv_frontend.onnx",
@@ -275,7 +271,7 @@ object BuiltinModelCatalog {
             supportsLanguageHint = true,
             optional = true,
             name = "Fun-ASR-Nano",
-            description = "Full 0.8B LLM speech model by FunAudioLLM for Chinese (7 dialects & 26 accents), English and Japanese with natural punctuation.",
+            description = "FunAudioLLM's full 0.8B LLM-ASR model (encoder + Qwen3-0.6B decoder) tailored for Chinese—including 7 major dialects and 26 regional accents—plus English and Japanese, with far-field noise robustness, lyric recognition, and natural punctuation.",
             engineType = EngineType.FUN_ASR_ONNX,
             version = "2512-llm-int8",
             sizeBytes = 996_520_286L,
@@ -284,7 +280,6 @@ object BuiltinModelCatalog {
             recommendedRamMb = 2304,
             sourceRepo = FUN_ASR_NANO_REPO,
             sourceRevision = FUN_ASR_NANO_REVISION,
-            tags = listOf("Chinese dialects", "High accuracy"),
             files = listOf(
                 ModelFileEntry(
                     relativePath = "encoder_adaptor.int8.onnx",
@@ -331,7 +326,7 @@ object BuiltinModelCatalog {
             supportsLanguageHint = true,
             optional = true,
             name = "SenseVoice-Small",
-            description = "Fast multilingual model (Chinese, Cantonese, English, Japanese, Korean) by FunAudioLLM with automatic punctuation.",
+            description = "FunAudioLLM's lightweight non-autoregressive single-graph CTC model for Mandarin, Cantonese, English, Japanese, and Korean. Runs in a single pass with ultra-low latency, low RAM usage, automatic language detection, and native punctuation.",
             engineType = EngineType.FUN_ASR_ONNX,
             version = "2024.07-int8",
             sizeBytes = 239_549_735L,
@@ -340,7 +335,6 @@ object BuiltinModelCatalog {
             recommendedRamMb = 550,
             sourceRepo = SENSE_VOICE_REPO,
             sourceRevision = SENSE_VOICE_REVISION,
-            tags = listOf("Fast", "Compact"),
             files = listOf(
                 ModelFileEntry(
                     relativePath = "model.int8.onnx",

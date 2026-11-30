@@ -79,9 +79,11 @@ internal fun ModelHubScreen(
     onOpenCatalogs: () -> Unit,
     onOpenMirror: () -> Unit,
     onOpenLanguages: () -> Unit,
+    onOpenActiveModelSettings: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var pendingDelete by remember { mutableStateOf<ModelManifest?>(null) }
+    var detailModelId by remember { mutableStateOf<String?>(null) }
     val activeId = resolveActiveModelId(models, settings)
     val preferred = settings.preferredLanguages
 
@@ -136,12 +138,37 @@ internal fun ModelHubScreen(
                     onCancel = { actions.onCancel(item.manifest.id) },
                     onSelect = { actions.onSelect(item.manifest.id) },
                     onDelete = { pendingDelete = item.manifest },
+                    onClick = { detailModelId = item.manifest.id },
                     showSelector = true,
                     dimmed = !item.manifest.supportsAll(preferred),
                 )
             }
-            section("featured", R.string.hub_featured, featured) { item -> AvailableRow(item, actions, preferred) { pendingDelete = it } }
-            section("optional", R.string.hub_optional_models, optional) { item -> AvailableRow(item, actions, preferred) { pendingDelete = it } }
+            section("featured", R.string.hub_featured, featured) { item ->
+                AvailableRow(item, actions, preferred, onOpenDetail = { detailModelId = it.id }, onDelete = { pendingDelete = it })
+            }
+            section("optional", R.string.hub_optional_models, optional) { item ->
+                AvailableRow(item, actions, preferred, onOpenDetail = { detailModelId = it.id }, onDelete = { pendingDelete = it })
+            }
+        }
+    }
+
+    detailModelId?.let { targetId ->
+        val detailItem = models.firstOrNull { it.manifest.id == targetId }
+        if (detailItem != null) {
+            val itemIsActive = detailItem.manifest.id == activeId && detailItem.state is ModelInstallState.Installed
+            val canOpenSettings = itemIsActive && hasModelOptions(detailItem.manifest, settings)
+            ModelDetailSheet(
+                item = detailItem,
+                isActive = itemIsActive,
+                onDismiss = { detailModelId = null },
+                onDownload = { actions.onDownload(detailItem.manifest) },
+                onCancel = { actions.onCancel(detailItem.manifest.id) },
+                onSelect = { actions.onSelect(detailItem.manifest.id) },
+                onDelete = { pendingDelete = detailItem.manifest },
+                onOpenModelSettings = onOpenActiveModelSettings.takeIf { canOpenSettings },
+            )
+        } else {
+            detailModelId = null
         }
     }
 
@@ -158,7 +185,13 @@ internal fun ModelHubScreen(
 }
 
 @Composable
-private fun AvailableRow(item: ManagedModelItem, actions: ModelActions, preferred: Set<String>, onDelete: (ModelManifest) -> Unit) {
+private fun AvailableRow(
+    item: ManagedModelItem,
+    actions: ModelActions,
+    preferred: Set<String>,
+    onOpenDetail: (ModelManifest) -> Unit,
+    onDelete: (ModelManifest) -> Unit,
+) {
     ModelRow(
         item = item,
         isActive = false,
@@ -166,6 +199,7 @@ private fun AvailableRow(item: ManagedModelItem, actions: ModelActions, preferre
         onCancel = { actions.onCancel(item.manifest.id) },
         onSelect = { actions.onSelect(item.manifest.id) },
         onDelete = { onDelete(item.manifest) },
+        onClick = { onOpenDetail(item.manifest) },
         showSelector = false,
         dimmed = !item.manifest.supportsAll(preferred),
     )

@@ -273,6 +273,7 @@ fun FreeSpeakRoot(viewModel: MainViewModel) {
                             onOpenCatalogs = { subPage = SettingsSubPage.CATALOGS },
                             onOpenMirror = { subPage = SettingsSubPage.DOWNLOAD_MIRROR },
                             onOpenLanguages = { subPage = SettingsSubPage.PREFERRED_LANGUAGES },
+                            onOpenActiveModelSettings = { subPage = SettingsSubPage.MODEL_SETTINGS },
                         )
                         MainTab.SETTINGS -> SettingsScreen(
                             settings = settings,

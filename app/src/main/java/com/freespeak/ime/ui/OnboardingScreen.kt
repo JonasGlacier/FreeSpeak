@@ -42,6 +42,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -315,6 +317,9 @@ private fun ModelStepContent(
     onSelect: (String) -> Unit,
     onImportLocal: () -> Unit,
 ) {
+    var detailModelId by remember { mutableStateOf<String?>(null) }
+    val activeId = resolveActiveModelId(models, settings)
+
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
             text = stringResource(R.string.onboarding_model_title),
@@ -346,18 +351,16 @@ private fun ModelStepContent(
             contentPadding = PaddingValues(vertical = 4.dp),
         ) {
             items(models, key = { it.manifest.id }) { item ->
-                val isSelected = item.manifest.id == settings.selectedModelId ||
-                    (settings.selectedModelId.isBlank() &&
-                        item.state is ModelInstallState.Installed &&
-                        models.firstOrNull { it.state is ModelInstallState.Installed }?.manifest?.id == item.manifest.id)
+                val isActive = item.manifest.id == activeId && item.state is ModelInstallState.Installed
 
                 ModelRow(
                     item = item,
-                    isActive = isSelected && item.state is ModelInstallState.Installed,
+                    isActive = isActive,
                     onDownload = { onDownload(item.manifest) },
                     onCancel = { onCancel(item.manifest.id) },
                     onSelect = { onSelect(item.manifest.id) },
                     onDelete = null,
+                    onClick = { detailModelId = item.manifest.id },
                     startPadding = 0.dp,
                 )
                 HairlineDivider()
@@ -374,6 +377,22 @@ private fun ModelStepContent(
                     Text(stringResource(R.string.onboarding_import_local))
                 }
             }
+        }
+    }
+
+    detailModelId?.let { targetId ->
+        val detailItem = models.firstOrNull { it.manifest.id == targetId }
+        if (detailItem != null) {
+            ModelDetailSheet(
+                item = detailItem,
+                isActive = detailItem.manifest.id == activeId && detailItem.state is ModelInstallState.Installed,
+                onDismiss = { detailModelId = null },
+                onDownload = { onDownload(detailItem.manifest) },
+                onCancel = { onCancel(detailItem.manifest.id) },
+                onSelect = { onSelect(detailItem.manifest.id) },
+            )
+        } else {
+            detailModelId = null
         }
     }
 }

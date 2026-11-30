@@ -2,27 +2,39 @@ package com.freespeak.ime.model
 
 import com.freespeak.ime.data.MirrorSource
 import com.freespeak.ime.data.UserSettings
+import com.freespeak.ime.ui.modelSubtitleReadout
 import com.freespeak.ime.ui.nativeLanguageName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 import java.nio.file.Files
 import java.util.Locale
 
 class ModelManifestAndMirrorTest {
 
     @Test
-    fun `builtin catalog contains curated models with files and tags`() {
+    fun `builtin catalog contains curated models with descriptions and engine readouts`() {
         val featuredIds = BuiltinModelCatalog.models.filter { !it.optional }.map { it.id }
         assertEquals(listOf("qwen3-asr-0.6b-int8", "canary-1b-v2-q4_k", "fun-asr-mlt-nano-int8"), featuredIds)
-        assertTrue(BuiltinModelCatalog.models.all { it.files.isNotEmpty() })
-        assertTrue(BuiltinModelCatalog.models.all { it.tags.isNotEmpty() && BuiltinModelCatalog.featureTagResIds(it.id).isNotEmpty() })
+        assertTrue(BuiltinModelCatalog.models.all { it.files.isNotEmpty() && it.description.isNotBlank() })
+        for (model in BuiltinModelCatalog.models) {
+            assertNotNull("Missing localized description resId for ${model.id}", BuiltinModelCatalog.descriptionResId(model.id))
+            val readout = modelSubtitleReadout(ManagedModelItem(model, ModelInstallState.NotInstalled, File(".")))
+            assertTrue(readout.endsWith(" · ${model.engineType.shortName}"))
+            assertEquals(2, readout.split(" · ").size)
+        }
 
         val senseVoice = BuiltinModelCatalog.models.first { it.id == "sense-voice-small-int8" }
         assertEquals("csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17", senseVoice.sourceRepo)
+        assertEquals("228 MB · FUN-ASR ONNX", modelSubtitleReadout(ManagedModelItem(senseVoice, ModelInstallState.NotInstalled, File("."))))
         assertTrue(senseVoice.files.all { it.sizeBytes != null && !it.sha256.isNullOrBlank() })
+
+        val qwen = BuiltinModelCatalog.models.first { it.id == "qwen3-asr-0.6b-int8" }
+        assertEquals("940 MB · QWEN3 JNI", modelSubtitleReadout(ManagedModelItem(qwen, ModelInstallState.NotInstalled, File("."))))
 
         val funNano = BuiltinModelCatalog.models.first { it.id == "fun-asr-nano-int8" }
         assertEquals("csukuangfj/sherpa-onnx-funasr-nano-int8-2025-12-30", funNano.sourceRepo)

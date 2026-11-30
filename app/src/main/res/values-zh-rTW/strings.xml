@@ -89,19 +89,27 @@
     <string name="model_downloading_format">%1$s · %2$d / %3$d MB (%4$s)</string>
     <string name="model_extracting">正在解壓縮模型檔案…</string>
 
-    <string name="tag_fast">極速</string>
-    <string name="tag_high_accuracy">高準確率</string>
     <string name="status_input_too_long">錄音超出目前模型的長度限制，請分段錄製。</string>
     <string name="status_output_limited">僅轉錄部分內容 · 已達模型長度限制</string>
-    <string name="tag_compact">輕量</string>
-    <string name="tag_low_ram">省記憶體</string>
-    <string name="tag_dialects">中文方言</string>
-    <string name="tag_code_switching">中英混輸</string>
-    <string name="tag_speech_translation">雙向互譯</string>
-    <string name="tag_no_punctuation">無標點</string>
-    <string name="tag_digits">阿拉伯數字</string>
-    <string name="tag_filler_removal">去贅詞</string>
-    <string name="tag_clean_mode">口語淨化</string>
+
+    <string name="model_detail_engine">推論引擎</string>
+    <string name="model_detail_size">模型大小</string>
+    <string name="model_detail_quantization">量化精度</string>
+    <string name="model_detail_ram">建議記憶體</string>
+    <string name="model_detail_ram_mb">≥ %1$s</string>
+    <string name="model_detail_languages">支援語言（%1$d）</string>
+    <string name="model_detail_source">模型來源</string>
+    <string name="model_detail_options">模型設定</string>
+
+    <string name="model_desc_qwen3_asr_0_6b">阿里通義千問團隊基於 Qwen3-Omni 音訊底座打造的 0.6B 多模態語音模型。支援中、粵、英、日、韓及法、德、西、俄等語種自動辨識，具備出色的中英混說準確度與自然標點恢復能力，適合作為日常主力模型。</string>
+    <string name="model_desc_canary_1b_v2_q4_k">NVIDIA NeMo 團隊推出的 10 億參數多語種模型（4-bit GGUF 量化版），涵蓋英、德、法、西、俄等 25 種歐洲語言。支援高精度自動標點轉寫及與英語的雙向語音直譯，Q4_K 量化大幅降低記憶體佔用。</string>
+    <string name="model_desc_fun_asr_mlt_nano">阿里通義語音實驗室（FunAudioLLM）推出的 0.8B 多語種語音大模型，採用聲學編碼器接 Qwen3-0.6B 解碼器的三圖架構。涵蓋東亞、東南亞及歐洲共 31 種語言，兼顧抗噪辨識與自然標點輸出。</string>
+    <string name="model_desc_fun_asr_nano">阿里通義語音實驗室（FunAudioLLM）推出的 0.8B 完整版中文與方言語音大模型（編碼器 + Qwen3-0.6B 解碼器）。深度最佳化中文（涵蓋粵、吳、閩、客、贛、湘、晉 7 大方言與 26 種口音）、英語與日語，支援高噪環境、歌詞辨識與自然標點。</string>
+    <string name="model_desc_sense_voice_small">阿里通義語音實驗室推出的非自迴歸單圖 CTC 輕量級多語言模型，支援中文、粵語、英語、日語與韓語。無需逐步自迴歸解碼，推論延遲極低、記憶體佔用小，原生支援語種辨識與自動標點。</string>
+    <string name="model_desc_canary_180m_flash">NVIDIA 推出的 1.8 億參數超輕量 FastConformer 模型，支援英語、德語、法語、西班牙語的高速離線轉寫及與英語的雙向語音互譯，體積不到 200 MB。</string>
+    <string name="model_desc_canary_1b_v2_int8">NVIDIA Canary 1B v2 的 8-bit ONNX 量化版，支援 25 種歐洲語言離線轉寫及與英語的雙向語音互譯。相比 Q4_K GGUF 版保留更高權重精度，但體積與記憶體佔用較大。</string>
+    <string name="model_desc_rumble_2_flash">Reson8 基於 Qwen3-ASR 架構訓練的 0.5B 多語種語音模型（14 層解碼器），支援中、粵、英、日、韓等 45 種語言。內建格式控制標記，可在模型設定中獨立切換阿拉伯數字、贅詞過濾與重複詞清理。</string>
+    <string name="model_desc_fluid_speech_pro">FluidVoice Labs 基於 FastConformer-TDT 架構推出的 0.63B 模型（CC BY 4.0），支援 25 種歐洲語言自動轉寫。內建標準與口語淨化（Clean Mode）雙計算圖，開啟後可自動剔除贅詞與口誤重複。</string>
 
     <string name="sub_mirror_desc">切換下載鏡像來源、從本機匯入模型壓縮檔，或訂閱社群 JSON 模型清單。</string>
     <string name="mirror_section_title">下載鏡像來源</string>

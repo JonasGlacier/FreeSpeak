@@ -7,11 +7,11 @@ import java.util.Locale
 
 @Serializable
 enum class EngineType(val displayName: String, val shortName: String) {
-    FUN_ASR_ONNX("Fun-ASR / SenseVoice (ONNX)", "SenseVoice · FunASR"),
-    QWEN3_ASR("Qwen3-ASR (ONNX Multimodal)", "Qwen3-ASR"),
-    CANARY_ONNX("Canary (ONNX)", "Canary"),
-    CANARY_GGUF("Canary (GGUF)", "Canary GGUF"),
-    FLUID_TDT("Fluid Speech Pro (ONNX)", "Fluid Speech"),
+    FUN_ASR_ONNX("Fun-ASR / SenseVoice (ONNX)", "FUN-ASR ONNX"),
+    QWEN3_ASR("Qwen3-ASR (ONNX + JNI)", "QWEN3 JNI"),
+    CANARY_ONNX("Canary (ONNX)", "CANARY ONNX"),
+    CANARY_GGUF("Canary (GGUF JNI)", "CANARY GGUF"),
+    FLUID_TDT("Fluid TDT (ONNX)", "TDT ONNX"),
 }
 
 @Serializable

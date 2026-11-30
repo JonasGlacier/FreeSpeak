@@ -99,20 +99,28 @@
     <string name="model_downloading_format">%1$s · %2$d / %3$d MB (%4$s)</string>
     <string name="model_extracting">正在解压模型文件…</string>
 
-    <!-- Model Tags -->
-    <string name="tag_fast">极速</string>
-    <string name="tag_high_accuracy">高准确率</string>
     <string name="status_input_too_long">录音超出当前模型的长度限制，请分段录制。</string>
     <string name="status_output_limited">仅转写了部分内容 · 已达到模型长度限制</string>
-    <string name="tag_compact">轻量</string>
-    <string name="tag_low_ram">省内存</string>
-    <string name="tag_dialects">中文方言</string>
-    <string name="tag_code_switching">中英混输</string>
-    <string name="tag_speech_translation">双向互译</string>
-    <string name="tag_no_punctuation">无标点</string>
-    <string name="tag_digits">阿拉伯数字</string>
-    <string name="tag_filler_removal">去语气词</string>
-    <string name="tag_clean_mode">口语净化</string>
+
+    <!-- Model Details & Curated Descriptions -->
+    <string name="model_detail_engine">推理引擎</string>
+    <string name="model_detail_size">模型体积</string>
+    <string name="model_detail_quantization">量化精度</string>
+    <string name="model_detail_ram">建议内存</string>
+    <string name="model_detail_ram_mb">≥ %1$s</string>
+    <string name="model_detail_languages">支持语言（%1$d）</string>
+    <string name="model_detail_source">模型仓库</string>
+    <string name="model_detail_options">模型选项</string>
+
+    <string name="model_desc_qwen3_asr_0_6b">阿里通义千问团队基于 Qwen3-Omni 音频底座构建的 0.6B 多模态语音模型。支持中、粤、英、日、韩及法、德、西、俄等语种自动识别，具备出色的中英混说准确度与自然标点恢复能力，适合作为日常主力模型。</string>
+    <string name="model_desc_canary_1b_v2_q4_k">NVIDIA NeMo 团队推出的 10 亿参数多语种模型（4-bit GGUF 量化版），覆盖英、德、法、西、俄等 25 种欧洲语言。支持高精度自动标点转写及与英语的双向语音直译，Q4_K 量化显著降低了端侧内存占用。</string>
+    <string name="model_desc_fun_asr_mlt_nano">阿里通义语音实验室（FunAudioLLM）推出的 0.8B 多语种语音大模型，采用声学编码器接 Qwen3-0.6B 解码器的三图架构。覆盖东亚、东南亚及欧洲共 31 种语言，兼顾远场抗噪识别与自然标点输出。</string>
+    <string name="model_desc_fun_asr_nano">阿里通义语音实验室（FunAudioLLM）推出的 0.8B 完整版中文与方言语音大模型（编码器 + Qwen3-0.6B 解码器）。深度优化中文（涵盖粤、吴、闽、客、赣、湘、晋 7 大方言与 26 种口音）、英语和日语，支持高噪环境、背景歌词识别与自然标点。</string>
+    <string name="model_desc_sense_voice_small">阿里通义语音实验室推出的非自回归单图 CTC 轻量级多语言模型，支持中文、粤语、英语、日语与韩语。无需自回归逐步解码，端侧推理延迟极低、内存占用小，原生支持语种识别与自动标点，适合追求极速响应或中小内存设备。</string>
+    <string name="model_desc_canary_180m_flash">NVIDIA 推出的 1.8 亿参数超轻量 FastConformer 模型，支持英语、德语、法语、西班牙语的高速离线转写及与英语的双向语音互译。体积不到 200 MB，响应轻快。</string>
+    <string name="model_desc_canary_1b_v2_int8">NVIDIA Canary 1B v2 的 8-bit ONNX 量化版，支持 25 种欧洲语言离线转写及与英语的双向语音互译。相比 Q4_K GGUF 版保留了更高权重精度，但体积与运行内存占用更大，适合大内存机型。</string>
+    <string name="model_desc_rumble_2_flash">Reson8 基于 Qwen3-ASR 架构训练的 0.5B 多语种语音模型（14 层解码器），支持中、粤、英、日、韩等 45 种语言。内置格式控制标记，可在模型设置中独立开关阿拉伯数字、语气词过滤与重复词清理。</string>
+    <string name="model_desc_fluid_speech_pro">FluidVoice Labs 基于 FastConformer-TDT 架构推出的 0.63B 模型（CC BY 4.0），支持 25 种欧洲语言自动转写。内置标准与口语净化（Clean Mode）双计算图，开启后可自动去除停顿语气词与口误重复。</string>
 
     <!-- Sub-screen: Download Source & Custom Models -->
     <string name="sub_mirror_desc">切换模型下载镜像源，从手机存储离线导入模型包，或订阅外部 JSON 模型源。</string>
