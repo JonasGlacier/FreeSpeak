@@ -15,10 +15,13 @@ object BuiltinModelCatalog {
         sha256 = hash,
     )
 
+    private const val SENSE_VOICE_REPO = "csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17"
+    private const val SENSE_VOICE_REVISION = "2365baeacb507f821a0c8120fcee3d484dba7a07"
+
     fun featureTagResIds(modelId: String): List<Int> = when (modelId) {
         "fun-asr-nano-int8" -> listOf(R.string.tag_fast, R.string.tag_dialects, R.string.tag_no_punctuation)
         FUN_ASR_MLT_ID -> listOf(R.string.tag_dialects, R.string.tag_high_accuracy)
-        "sense-voice-small-int8" -> listOf(R.string.tag_fast, R.string.tag_no_punctuation)
+        "sense-voice-small-int8" -> listOf(R.string.tag_fast, R.string.tag_compact)
         "qwen3-asr-0.6b-int8" -> listOf(R.string.tag_high_accuracy, R.string.tag_code_switching)
         "canary-180m-flash-int8" -> listOf(R.string.tag_speech_translation, R.string.tag_compact)
         "canary-1b-v2-q4_k" -> listOf(R.string.tag_speech_translation, R.string.tag_low_ram)
@@ -301,22 +304,28 @@ object BuiltinModelCatalog {
             supportsLanguageHint = true,
             optional = true,
             name = "SenseVoice-Small",
-            description = "Fast multilingual model (Chinese, Cantonese, English, Japanese, Korean) without punctuation.",
+            description = "Fast multilingual model (Chinese, Cantonese, English, Japanese, Korean) by FunAudioLLM with automatic punctuation.",
             engineType = EngineType.FUN_ASR_ONNX,
-            version = "2025.09-int8",
-            sizeBytes = 237_431_441L,
+            version = "2024.07-int8",
+            sizeBytes = 239_549_735L,
             languages = listOf("auto", "zh", "en", "yue", "ja", "ko"),
             quantization = "INT8",
             recommendedRamMb = 550,
-            tags = listOf("Fast", "No punctuation"),
+            sourceRepo = SENSE_VOICE_REPO,
+            sourceRevision = SENSE_VOICE_REVISION,
+            tags = listOf("Fast", "Compact"),
             files = listOf(
                 ModelFileEntry(
                     relativePath = "model.int8.onnx",
-                    url = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/resolve/main/model.int8.onnx",
+                    url = "https://huggingface.co/$SENSE_VOICE_REPO/resolve/$SENSE_VOICE_REVISION/model.int8.onnx",
+                    sizeBytes = 239_233_841L,
+                    sha256 = "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
                 ),
                 ModelFileEntry(
                     relativePath = "tokens.txt",
-                    url = "https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/resolve/main/tokens.txt",
+                    url = "https://huggingface.co/$SENSE_VOICE_REPO/resolve/$SENSE_VOICE_REVISION/tokens.txt",
+                    sizeBytes = 315_894L,
+                    sha256 = "f449eb28dc567533d7fa59be34e2abca8784f771850c78a47fb731a31429a1dc",
                 ),
             ),
             runtimeConfig = ModelRuntimeConfig(

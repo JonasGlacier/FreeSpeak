@@ -19,6 +19,10 @@ class ModelManifestAndMirrorTest {
         assertEquals(listOf("qwen3-asr-0.6b-int8", "canary-1b-v2-q4_k", "fun-asr-mlt-nano-int8"), featuredIds)
         assertTrue(BuiltinModelCatalog.models.all { it.files.isNotEmpty() })
         assertTrue(BuiltinModelCatalog.models.all { it.tags.isNotEmpty() && BuiltinModelCatalog.featureTagResIds(it.id).isNotEmpty() })
+
+        val senseVoice = BuiltinModelCatalog.models.first { it.id == "sense-voice-small-int8" }
+        assertEquals("csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17", senseVoice.sourceRepo)
+        assertTrue(senseVoice.files.all { it.sizeBytes != null && !it.sha256.isNullOrBlank() })
     }
 
     @Test

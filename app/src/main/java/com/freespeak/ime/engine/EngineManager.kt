@@ -113,10 +113,11 @@ class EngineManager(
                 _status.value = EngineRuntimeStatus.Transcribing(manifest.name)
                 val effectiveOptions = options.forModel(manifest)
                 val res = eng.transcribe(pcm16k, effectiveOptions).mapCatching { result ->
+                    val explicitLanguageHint = effectiveOptions.language.takeUnless { it == "auto" }
                     val outputLanguage = if (manifest.engineType == EngineType.CANARY_ONNX || manifest.engineType == EngineType.CANARY_GGUF) {
                         val source = com.freespeak.ime.model.CanaryLanguages.source(manifest, effectiveOptions.language)
                         com.freespeak.ime.model.CanaryLanguages.target(manifest, source, effectiveOptions.targetLanguage)
-                    } else result.detectedLanguage ?: effectiveOptions.language
+                    } else explicitLanguageHint ?: result.detectedLanguage ?: effectiveOptions.language
                     val itnLanguage = com.freespeak.ime.itn.resolveItnLanguage(
                         target = effectiveOptions.targetLanguage.takeIf {
                             manifest.engineType == EngineType.CANARY_ONNX || manifest.engineType == EngineType.CANARY_GGUF

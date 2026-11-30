@@ -97,6 +97,9 @@ private fun hasKanaScript(text: String): Boolean =
         s == Character.UnicodeScript.HIRAGANA || s == Character.UnicodeScript.KATAKANA
     }
 
+private fun hasHangulScript(text: String): Boolean =
+    text.codePoints().anyMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.HANGUL }
+
 private fun hasCyrillicScript(text: String): Boolean =
     text.codePoints().anyMatch { Character.UnicodeScript.of(it) == Character.UnicodeScript.CYRILLIC }
 
@@ -125,8 +128,9 @@ internal fun resolveItnLanguage(
 
     if (explicit != null) {
         if (text.isNotBlank()) {
-            val cjkMismatch = (explicit == "zh" && !hasHanScript(text)) ||
-                (explicit == "ja" && !hasHanScript(text) && !hasKanaScript(text))
+            val cjkMismatch = ((explicit == "zh" || explicit == "yue") && !hasHanScript(text)) ||
+                (explicit == "ja" && !hasHanScript(text) && !hasKanaScript(text)) ||
+                (explicit == "ko" && !hasHangulScript(text) && !hasHanScript(text))
             if (cjkMismatch) {
                 return inferFromScriptAndPreferences(text, preferredLanguages)
             }

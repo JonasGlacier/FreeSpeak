@@ -88,8 +88,9 @@ class ModelRepository(private val context: Context) {
     fun findInstalledManifest(modelId: String): ModelManifest? {
         if (modelId.isBlank()) return null
         val dir = getModelDirectory(modelId)
+        val builtinManifest = BuiltinModelCatalog.models.find { it.id == modelId }
         val localManifestFile = File(dir, ModelManifestCodec.MANIFEST_FILE_NAME)
-        val manifest = if (localManifestFile.exists()) {
+        val manifest = builtinManifest ?: if (localManifestFile.exists()) {
             runCatching { ModelManifestCodec.parseManifest(localManifestFile.readText()) }.getOrNull()
         } else {
             allKnownManifests().find { it.id == modelId }

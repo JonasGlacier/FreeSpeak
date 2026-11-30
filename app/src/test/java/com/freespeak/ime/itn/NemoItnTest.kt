@@ -25,6 +25,18 @@ class NemoItnTest {
             "en",
             resolveItnLanguage(null, "zh", "zh", text = english, preferredLanguages = setOf("zh", "en")),
         )
+        assertEquals(
+            "en",
+            resolveItnLanguage(null, "yue", "auto", text = english, preferredLanguages = setOf("yue", "en")),
+        )
+        assertEquals(
+            "en",
+            resolveItnLanguage(null, "ko", "auto", text = english, preferredLanguages = setOf("ko", "en")),
+        )
+        // Cantonese Han text must still NOT be misrouted into Mandarin ITN.
+        assertNull(
+            resolveItnLanguage(null, "yue", "auto", text = "两只小企鹅都有嘢食", preferredLanguages = setOf("zh", "yue", "en")),
+        )
         // If Dutch ("nl") is the user's Latin language, never misroute to English.
         assertNull(
             resolveItnLanguage(null, "zh", "zh", text = english, preferredLanguages = setOf("zh", "nl")),

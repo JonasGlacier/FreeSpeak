@@ -40,6 +40,8 @@ class FunAsrNanoEngine : AsrEngine {
     private var lfrN: Int = 6
     private var upscaleSamples: Boolean = true
     private var blankId: Int = 0
+    private var senseVoiceWithItnId: Int = 14
+    private var senseVoiceLangIds: Map<String, Int> = emptyMap()
     private var cmvnNegMean: FloatArray? = null
     private var cmvnInvStd: FloatArray? = null
     private var isLlmTripleGraph: Boolean = false
@@ -102,8 +104,9 @@ class FunAsrNanoEngine : AsrEngine {
             isLlmTripleGraph = false
             val modelFile = resolvePrimaryOnnx(modelDir, manifest)
                 ?: error("ONNX model file not found in ${modelDir.absolutePath}")
-            val opts = createSessionOptions(numThreads)
-            val sess = env.createSession(modelFile.absolutePath, opts)
+            val sess = createSessionOptions(numThreads).use { opts ->
+                env.createSession(modelFile.absolutePath, opts)
+            }
 
             val meta = sess.metadata.customMetadata
             lfrM = meta["lfr_window_size"]?.toIntOrNull() ?: cfg.lfrWindowSize
@@ -111,6 +114,15 @@ class FunAsrNanoEngine : AsrEngine {
             val normSamplesFlag = meta["normalize_samples"]?.toIntOrNull()
             upscaleSamples = if (normSamplesFlag != null) (normSamplesFlag == 0) else cfg.upscaleSamples
             blankId = meta["blank_id"]?.toIntOrNull() ?: cfg.blankId ?: 0
+            senseVoiceWithItnId = meta["with_itn"]?.toIntOrNull() ?: 14
+            senseVoiceLangIds = buildMap {
+                meta["lang_auto"]?.toIntOrNull()?.let { put("auto", it) }
+                meta["lang_zh"]?.toIntOrNull()?.let { put("zh", it) }
+                meta["lang_en"]?.toIntOrNull()?.let { put("en", it) }
+                meta["lang_yue"]?.toIntOrNull()?.let { put("yue", it) }
+                meta["lang_ja"]?.toIntOrNull()?.let { put("ja", it) }
+                meta["lang_ko"]?.toIntOrNull()?.let { put("ko", it) }
+            }
             cmvnNegMean = parseCsvFloats(meta["neg_mean"])
             cmvnInvStd = parseCsvFloats(meta["inv_stddev"])
 
@@ -185,8 +197,8 @@ class FunAsrNanoEngine : AsrEngine {
                         createScalarOr1DIntTensor(env, tensorInfo, langId)
                     }
                     lower.contains("norm") -> {
-                        // SenseVoice: 14 = <|withitn|> (enables punctuation & inverse text normalization!)
-                        createScalarOr1DIntTensor(env, tensorInfo, 14)
+                        // SenseVoice: with_itn (14) enables natural punctuation, casing & base ITN
+                        createScalarOr1DIntTensor(env, tensorInfo, senseVoiceWithItnId)
                     }
                     else -> null
                 }
@@ -362,6 +374,8 @@ class FunAsrNanoEngine : AsrEngine {
         kvDecoder = null
         tokenizer = null
         manifest = null
+        senseVoiceWithItnId = 14
+        senseVoiceLangIds = emptyMap()
     }
 
     private fun createSessionOptions(numThreads: Int): OrtSession.SessionOptions {
@@ -386,13 +400,15 @@ class FunAsrNanoEngine : AsrEngine {
     }
 
     private fun mapSenseVoiceLanguageId(lang: String): Int {
-        return when (lang.lowercase()) {
+        val code = lang.lowercase()
+        senseVoiceLangIds[code]?.let { return it }
+        return when (code) {
             "zh" -> 3
             "en" -> 4
             "yue" -> 7
             "ja" -> 11
             "ko" -> 12
-            else -> 0 // auto
+            else -> senseVoiceLangIds["auto"] ?: 0
         }
     }
 
