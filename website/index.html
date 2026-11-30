@@ -165,15 +165,15 @@
           <article class="flaw-card">
             <div class="flaw-status"><span>04 / STATIC APPS</span><span>✕ LOCKED ENGINE</span></div>
             <h3>Single-Engine Apps</h3>
-            <p>Rarely update their bundled weights and lock you into a single fixed model with no way to import newer `.onnx` or `.gguf` checkpoints.</p>
+            <p>Stuck on a single aging speech engine, often paired with clunky keyboard ergonomics and raw, unformatted spelled-out numbers.</p>
           </article>
         </div>
 
         <div class="answer-banner">
           <div class="answer-banner-left">
-            <div class="mono-label" style="color: var(--nothing-red); margin-bottom: 6px;">FREESPEAK ARCHITECTURE</div>
-            <h3>Multi-engine. Hot-swappable. <em>100% yours.</em></h3>
-            <p>Run quantized Qwen3-ASR, NVIDIA Canary, Fun-ASR, SenseVoice, Fluid Speech Pro, or Rumble-2-Flash locally—and swap or import models anytime without waiting for an app update.</p>
+            <div class="mono-label" style="color: var(--nothing-red); margin-bottom: 6px;">THE FREESPEAK APPROACH</div>
+            <h3>Curated models. Polished UI. <em>Clean output.</em></h3>
+            <p>Every worthwhile compact ASR family—Qwen3-ASR, Canary—is benchmarked and custom-wired natively, backed by a refined daily-driver keyboard UI and offline Number Formatting that cleans up raw AI output.</p>
           </div>
           <div class="answer-badges">
             <span class="spec-badge red">0 Network Calls</span>
@@ -236,9 +236,9 @@
           <!-- Card 3: Universal ITN -->
           <article class="n-card span-6">
             <div class="n-card-meta"><span>FORMATTING // NEMO + WETEXT</span><span>[SYS.03]</span></div>
-            <h3>Offline Number &amp; Text Formatting</h3>
+            <h3>Number Formatting That Cleans Up AI Output</h3>
             <p>
-              Inverse Text Normalization (ITN) automatically formats spoken numbers, percentages, dates, times, currency, and units into clean digits across <em>every</em> ASR engine. English and Mandarin ship out of the box; DE, FR, ES, JA, RU, and PT install on demand.
+              Speech models love spelling numbers out as clumsy words. Offline Inverse Text Normalization (ITN) post-processes raw transcripts into crisp digits, percentages, dates, times, currency, and units across <em>every</em> ASR engine.
             </p>
             <div class="bento-visual">
               <div class="itn-demo-list">
@@ -310,7 +310,7 @@
             <h2 class="section-title">Choose the right <em>neural engine</em> for your silicon.</h2>
           </div>
           <p class="section-desc">
-            Download verified INT8 / GGUF weights from HuggingFace, HF-Mirror, or ModelScope—or import any compatible archive straight from local storage.
+            Every model is benchmarked and custom-wired with its exact acoustic frontend, tokenizer, and runtime. Download verified weights via HuggingFace, HF-Mirror, or ModelScope.
           </p>
         </div>
 
@@ -349,11 +349,11 @@
           <article class="model-card" data-categories="translation">
             <div>
               <div class="model-top">
-                <h3 class="model-name">Canary 1B v2</h3>
-                <span class="model-quant">GGUF Q4_K · 611 MB</span>
+                <h3 class="model-name">Canary 1B v2 (GGUF)</h3>
+                <span class="model-quant">Q4_K · 611 MB</span>
               </div>
               <p class="model-desc">
-                NVIDIA Canary 1B v2 available in both low-RAM GGUF Q4_K (CrispASR CPU) and high-accuracy ONNX INT8 (1.42 GB). Supports 25 European languages + English bidirectional translation.
+                Memory-efficient GGUF Q4_K build of NVIDIA Canary 1B v2 on the CrispASR CPU backend. Transcribes 25 European languages + bidirectional translation with English.
               </p>
               <div class="model-tags">
                 <span class="m-tag highlight">Featured</span>
@@ -499,27 +499,34 @@
             </div>
           </article>
 
-          <!-- Custom Model Import Card -->
-          <article class="model-card" data-categories="all codeswitch translation compact clean" style="border-style: dashed;">
+          <!-- Canary 1B v2 ONNX INT8 -->
+          <article class="model-card" data-categories="translation">
             <div>
               <div class="model-top">
-                <h3 class="model-name">Bring Your Own Weights</h3>
-                <span class="model-quant">.GGUF / .ONNX</span>
+                <h3 class="model-name">Canary 1B v2 (ONNX)</h3>
+                <span class="model-quant">INT8 · 1.42 GB</span>
               </div>
               <p class="model-desc">
-                Import offline `.gguf`, `.onnx`, `.zip`, or `.tar.gz` archives from device storage, add direct URLs, or subscribe to community JSON model catalogs.
+                Full INT8 ONNX quantization of NVIDIA Canary 1B v2 for flagship devices—maximum accuracy across 25 European languages and bidirectional English speech translation.
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">Open Ecosystem</span>
-                <span class="m-tag">SAF File Import</span>
-                <span class="m-tag">JSON Feeds</span>
+                <span class="m-tag">High Accuracy</span>
+                <span class="m-tag">25 EU Langs</span>
+                <span class="m-tag">Translation</span>
               </div>
             </div>
             <div class="model-specs">
-              <span>MIRRORS: HF / MODELSCOPE</span>
-              <span>SHA-256 VERIFIED</span>
+              <span>ENGINE: CANARY ONNX</span>
+              <span>RAM: ~2.3 GB</span>
             </div>
           </article>
+        </div>
+
+        <div class="open-hub-note">
+          <div>
+            <div class="mono-label" style="color: var(--text); margin-bottom: 6px;">WHY HAND-INTEGRATED INSTEAD OF "IMPORT ANY MODEL"?</div>
+            Unlike LLMs—where <code>llama.cpp + GGUF</code> packages weights, templates, and tokenizer metadata into a universal plug-and-play file—every ASR family tightly couples its Mel spectrogram dimensions, LFR windowing, multi-graph splits, <code>blankId</code>, and decoder prompts to native C++ engine code. We've already benchmarked the landscape and wired up the compact models worth running. Want to integrate a brand-new architecture? Fork the repo and point your favorite AI coding agent at <code>AsrEngine</code>.
+          </div>
         </div>
       </div>
     </section>
