@@ -328,25 +328,23 @@
 
         <div class="filter-bar" role="tablist" aria-label="Filter voice models">
           <button type="button" class="filter-btn active" data-filter="all">All Models</button>
-          <button type="button" class="filter-btn" data-filter="codeswitch">Code-Switching &amp; Dialects</button>
           <button type="button" class="filter-btn" data-filter="translation">Speech Translation</button>
-          <button type="button" class="filter-btn" data-filter="compact">Ultra-Compact (&lt;300 MB)</button>
-          <button type="button" class="filter-btn" data-filter="clean">Clean &amp; Filler Removal</button>
+          <button type="button" class="filter-btn" data-filter="compact">Compact (&lt;300 MB)</button>
         </div>
 
         <div class="models-grid">
           <!-- Qwen3-ASR-0.6B -->
-          <article class="model-card" data-categories="codeswitch translation">
+          <article class="model-card" data-categories="">
             <div>
               <div class="model-top">
                 <h3 class="model-name">Qwen3-ASR-0.6B</h3>
                 <span class="model-quant">INT8 · 985 MB</span>
               </div>
               <p class="model-desc">
-                Flagship 0.6B multimodal speech model with standout mixed-language code-switching, Chinese dialect comprehension, and natural punctuation.
+                Alibaba's flagship 0.6B multimodal speech model built on Qwen3-Omni. Delivers strong accuracy across English and major East-Asian & European languages.
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">Featured</span>
+                <span class="m-tag">9 Langs</span>
                 <span class="m-tag">Code-Switching</span>
                 <span class="m-tag">High Accuracy</span>
               </div>
@@ -361,17 +359,15 @@
           <article class="model-card" data-categories="translation">
             <div>
               <div class="model-top">
-                <h3 class="model-name">Canary 1B v2 (GGUF)</h3>
-                <span class="model-quant">Q4_K · 611 MB</span>
+                <h3 class="model-name">Canary 1B v2</h3>
+                <span class="model-quant">Q4_K · 582 MB</span>
               </div>
               <p class="model-desc">
-                Memory-efficient GGUF Q4_K build of NVIDIA Canary 1B v2 on the CrispASR CPU backend. Transcribes 25 European languages + bidirectional translation with English.
+                Memory-efficient GGUF Q4_K build of NVIDIA's Canary 1B v2. Transcribes 25 European languages and supports bidirectional speech translation with English.
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">Featured</span>
+                <span class="m-tag highlight">speech translation</span>
                 <span class="m-tag">25 EU Langs</span>
-                <span class="m-tag">Translation</span>
-                <span class="m-tag">Low RAM</span>
               </div>
             </div>
             <div class="model-specs">
@@ -381,19 +377,18 @@
           </article>
 
           <!-- Fun-ASR-MLT-Nano -->
-          <article class="model-card" data-categories="codeswitch">
+          <article class="model-card" data-categories="">
             <div>
               <div class="model-top">
                 <h3 class="model-name">Fun-ASR-MLT-Nano</h3>
-                <span class="model-quant">INT8 · 997 MB</span>
+                <span class="model-quant">INT8 · 951 MB</span>
               </div>
               <p class="model-desc">
-                31-language FunAudioLLM architecture quantized to INT8 ONNX, excelling at regional Chinese dialects, Asian languages, and punctuated dictation.
+                FunAudioLLM's 0.8B multilingual LLM-ASR model. Covers 31 East Asian, Southeast Asian, and European languages with strong noise robustness and punctuated dictation.
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">Featured</span>
+                <span class="m-tag highlight">Noise robustness</span>
                 <span class="m-tag">31 Languages</span>
-                <span class="m-tag">Chinese Dialects</span>
               </div>
             </div>
             <div class="model-specs">
@@ -403,19 +398,18 @@
           </article>
 
           <!-- Rumble-2-Flash -->
-          <article class="model-card" data-categories="clean codeswitch">
+          <article class="model-card" data-categories="">
             <div>
               <div class="model-top">
                 <h3 class="model-name">Rumble-2-Flash</h3>
                 <span class="model-quant">INT8 · 656 MB</span>
               </div>
               <p class="model-desc">
-                45-language transcription model with granular on-device toggles for spoken digits, removing filler words ("um", "uh"), and collapsing repetitions.
+                Reson8's 0.5B Qwen3-ASR model supporting 45 languages. Features built-in formatting tokens that let you toggle digit conversion and cleanup in model settings.
               </p>
               <div class="model-tags">
                 <span class="m-tag">45 Languages</span>
                 <span class="m-tag">Filler Removal</span>
-                <span class="m-tag">Number Digits</span>
               </div>
             </div>
             <div class="model-specs">
@@ -425,19 +419,18 @@
           </article>
 
           <!-- Fluid Speech Pro -->
-          <article class="model-card" data-categories="clean">
+          <article class="model-card" data-categories="">
             <div>
               <div class="model-top">
                 <h3 class="model-name">Fluid Speech Pro</h3>
                 <span class="model-quant">INT8 · 802 MB</span>
               </div>
               <p class="model-desc">
-                Automatic language detection across 25 European languages by FluidVoice (CC BY 4.0) with dedicated Clean Mode encoder/decoder graphs.
+                FluidVoice Labs' 0.63B FastConformer-TDT model, automatic language detection across 25 European languages. Ships with dedicated Clean Mode encoder/decoder graphs.
               </p>
               <div class="model-tags">
                 <span class="m-tag">25 EU Langs</span>
                 <span class="m-tag">Clean Mode</span>
-                <span class="m-tag">Filler Removal</span>
               </div>
             </div>
             <div class="model-specs">
@@ -454,10 +447,10 @@
                 <span class="model-quant">INT8 · 207 MB</span>
               </div>
               <p class="model-desc">
-                Featherweight offline transcription and bidirectional translation across English, German, Spanish, and French—ideal for tight memory budgets.
+                NVIDIA's compact 180M FastConformer model for English, German, French, and Spanish. Offers fast offline transcription and bidirectional speech translation with English.
               </p>
               <div class="model-tags">
-                <span class="m-tag">Ultra-Compact</span>
+                <span class="m-tag highlight">Low RAM</span>
                 <span class="m-tag">EN / DE / ES / FR</span>
                 <span class="m-tag">Translation</span>
               </div>
@@ -469,14 +462,14 @@
           </article>
 
           <!-- SenseVoice-Small -->
-          <article class="model-card" data-categories="compact codeswitch">
+          <article class="model-card" data-categories="compact">
             <div>
               <div class="model-top">
                 <h3 class="model-name">SenseVoice-Small</h3>
                 <span class="model-quant">INT8 · 237 MB</span>
               </div>
               <p class="model-desc">
-                Blazing-fast non-autoregressive model covering Mandarin, Cantonese, English, Japanese, and Korean with minimal latency and low RAM usage.
+                FunAudioLLM's lightweight non-autoregressive single-graph CTC model for Mandarin, Cantonese, English, Japanese, and Korean. Ultra-low latency, low RAM usage.
               </p>
               <div class="model-tags">
                 <span class="m-tag">Fastest</span>
@@ -490,19 +483,18 @@
           </article>
 
           <!-- Fun-ASR-Nano -->
-          <article class="model-card" data-categories="compact codeswitch">
+          <article class="model-card" data-categories="">
             <div>
               <div class="model-top">
                 <h3 class="model-name">Fun-ASR-Nano</h3>
-                <span class="model-quant">INT8 · 264 MB</span>
+                <span class="model-quant">INT8 · 950 MB</span>
               </div>
               <p class="model-desc">
-                Compact multilingual and Chinese dialect recognizer optimized for rapid short-phrase voice input on mid-range ARM64 phones.
+                FunAudioLLM's full 0.8B LLM-ASR model tailored for Chinese—including 7 major dialects and 26 regional accents—plus English and Japanese, with far-field noise robustness, lyric recognition.
               </p>
               <div class="model-tags">
-                <span class="m-tag">Fast</span>
+                <span class="m-tag">Noise robustness</span>
                 <span class="m-tag">Chinese Dialects</span>
-                <span class="m-tag">Low RAM</span>
               </div>
             </div>
             <div class="model-specs">

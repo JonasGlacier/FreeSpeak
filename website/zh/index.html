@@ -225,7 +225,7 @@
                 <span>→</span>
                 <span class="airgap-node">ARM64 端侧推理</span>
                 <span>→</span>
-                <span class="airgap-node airgap-blocked">✕ 物理阻断上云</span>
+                <span class="airgap-node airgap-blocked">✕ 不上传信息</span>
               </div>
             </div>
           </article>
@@ -233,14 +233,14 @@
           <!-- Card 2: Uncensored & OpenCC -->
           <article class="n-card span-5">
             <div class="n-card-meta"><span>INTEGRITY // OPENCC 1.1.9</span><span>[SYS.02]</span></div>
-            <h3>无审查 · 零遥测 · 正统繁简转换</h3>
+            <h3>正统繁简转换</h3>
             <p>
-              无敏感词过滤、无内容审核、无后台统计。内置官方 <strong>OpenCC 1.1.9</strong> 词典：支持简体、香港繁体（仅调整字形）与台湾正体（台湾词汇转换），遇到日文假名自动跳过防误转。
+              内置 <strong>OpenCC 1.1.9</strong> 词典，自动转换香港繁体（仅调整字形）与台湾正体（台湾词汇转换）。遇到日文假名自动跳过防误转。
             </p>
             <div class="bento-visual">
               <div class="itn-demo-list">
-                <div class="itn-row"><span class="itn-spoken">TELEMETRY_UPLOAD</span><span class="itn-out">0 字节</span></div>
-                <div class="itn-row"><span class="itn-spoken">台湾正体模式示例</span><span class="itn-out">软件 → 軟體 / 内存 → 記憶體</span></div>
+                <div class="itn-row"><span class="itn-spoken">软件</span><span class="itn-out">→ 軟體</span></div>
+                <div class="itn-row"><span class="itn-spoken">内存</span><span class="itn-out">→ 記憶體</span></div>
               </div>
             </div>
           </article>
@@ -328,10 +328,9 @@
 
         <div class="filter-bar" role="tablist" aria-label="筛选语音识别模型">
           <button type="button" class="filter-btn active" data-filter="all">全部模型</button>
-          <button type="button" class="filter-btn" data-filter="codeswitch">中英混输与方言</button>
-          <button type="button" class="filter-btn" data-filter="translation">离线语音翻译</button>
-          <button type="button" class="filter-btn" data-filter="compact">超轻量 (&lt;300 MB)</button>
-          <button type="button" class="filter-btn" data-filter="clean">口语净化与去语气词</button>
+          <button type="button" class="filter-btn" data-filter="codeswitch">中文</button>
+          <button type="button" class="filter-btn" data-filter="translation">离线翻译</button>
+          <button type="button" class="filter-btn" data-filter="compact">轻量 (&lt;300 MB)</button>
         </div>
 
         <div class="models-grid">
@@ -343,11 +342,11 @@
                 <span class="model-quant">INT8 · 985 MB</span>
               </div>
               <p class="model-desc">
-                主力旗舰 0.6B 多语言语音模型，支持 ModelScope 高速拉取，具备极佳的中英混输识别率、中文方言理解与自然标点输出能力。
+                支持中、粤、英、日、韩、法、德、西、俄等语种自动识别，具备出色的中英混说准确度与自然标点恢复能力，适合作为日常主力模型。
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">精选推荐</span>
-                <span class="m-tag">中英混输</span>
+                <span class="m-tag highlight">多语言混说</span>
+                <span class="m-tag">9 种语言</span>
                 <span class="m-tag">高准确率</span>
               </div>
             </div>
@@ -365,7 +364,7 @@
                 <span class="model-quant">Q4_K · 611 MB</span>
               </div>
               <p class="model-desc">
-                NVIDIA Canary 1B v2 的省内存 GGUF Q4_K 量化版，搭载独立 CrispASR CPU 后端，支持 25 种欧洲语言转写及与英语双向互译。
+                NVIDIA Canary 1B v2 的省内存 GGUF Q4_K 量化版，显著降低了端侧内存占用。覆盖 25 种欧洲语言，可与英语双向语音直译。
               </p>
               <div class="model-tags">
                 <span class="m-tag">25 种欧洲语言</span>
@@ -387,12 +386,13 @@
                 <span class="model-quant">INT8 · 997 MB</span>
               </div>
               <p class="model-desc">
-                FunAudioLLM 31 语种多语言小模型的 INT8 ONNX 量化版，擅长识别各类中文方言、亚洲多语种与带标点长句听写。
+                擅长识别各类中文方言、亚洲多语种与带标点长句听写。覆盖东亚、南亚及欧洲共 31 种语言，兼顾远场抗噪识别与自然标点输出。
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">精选推荐</span>
-                <span class="m-tag">31 语种</span>
-                <span class="m-tag">中文方言</span>
+                <span class="m-tag highlight">东南亚语言</span>
+                <span class="m-tag">31 种语言</span>
+                <span class="m-tag">抗噪识别</span>
+                <span class="m-tag">长句听写</span>
               </div>
             </div>
             <div class="model-specs">
@@ -409,11 +409,11 @@
                 <span class="model-quant">INT8 · 656 MB</span>
               </div>
               <p class="model-desc">
-                覆盖 45 种语言（含普通话与粤语），提供独立的端侧开关控制：阿拉伯数字输出、剔除嗯呃及过滤口吃重复词。
+                基于 Qwen3-ASR 架构训练，支持中、粤、英、日、韩等 45 种语言，内置语气词过滤与重复词清理功能。
               </p>
               <div class="model-tags">
-                <span class="m-tag">45 语种</span>
-                <span class="m-tag">中文方言</span>
+                <span class="m-tag highlight">45 种语言</span>
+                <span class="m-tag">格式控制</span>
                 <span class="m-tag">省内存</span>
               </div>
             </div>
@@ -431,7 +431,7 @@
                 <span class="model-quant">INT8 · 802 MB</span>
               </div>
               <p class="model-desc">
-                FluidVoice 出品（CC BY 4.0），支持 25 种欧洲语言自动语种识别，可在模型设置中一键开启「清理转写」口语净化图。
+                支持 25 种欧洲语言自动转写。内置标准与口语净化（Clean Mode）双计算图，开启后可自动去除停顿语气词与口误重复。
               </p>
               <div class="model-tags">
                 <span class="m-tag">25 种欧洲语言</span>
@@ -453,10 +453,10 @@
                 <span class="model-quant">INT8 · 207 MB</span>
               </div>
               <p class="model-desc">
-                仅约 200 MB 的超轻量离线转写与互译模型，支持英、德、西、法四国语言高精度识别与英语双向翻译。
+                轻量模型，支持英语、德语、法语、西班牙语的高速离线转写及与英语的双向语音互译。内存占用很小，响应轻快。
               </p>
               <div class="model-tags">
-                <span class="m-tag">超轻量</span>
+                <span class="m-tag">轻量</span>
                 <span class="m-tag">英/德/西/法</span>
                 <span class="m-tag">双向互译</span>
               </div>
@@ -475,10 +475,10 @@
                 <span class="model-quant">INT8 · 237 MB</span>
               </div>
               <p class="model-desc">
-                极速非自回归多语言模型，支持普通话、粤语、英语、日语、韩语，在中低端机型上也能实现毫秒级瞬时响应。
+                极速轻量级多语言模型，支持普通话、粤语、英语、日语与韩语。推理延迟极低，内存占用很小，极速响应，最适合小内存设备。
               </p>
               <div class="model-tags">
-                <span class="m-tag">极速响应</span>
+                <span class="m-tag highlight">极速响应</span>
                 <span class="m-tag">轻量</span>
                 <span class="m-tag">中/粤/英/日/韩</span>
               </div>
@@ -490,19 +490,19 @@
           </article>
 
           <!-- Fun-ASR-Nano -->
-          <article class="model-card" data-categories="compact codeswitch">
+          <article class="model-card" data-categories="codeswitch">
             <div>
               <div class="model-top">
                 <h3 class="model-name">Fun-ASR-Nano</h3>
-                <span class="model-quant">INT8 · 264 MB</span>
+                <span class="model-quant">INT8 · 950 MB</span>
               </div>
               <p class="model-desc">
-                轻量级多语种与中文方言模型，体积小巧、内存占用低，适合日常高频短句极速语音输入。
+                专为中文方言和口音深度优化，涵盖粤、吴、闽、客、赣、湘、晋 7 大方言与 26 种口音。也支持英语和日语，支持高噪环境、歌词识别。
               </p>
               <div class="model-tags">
-                <span class="m-tag">极速</span>
-                <span class="m-tag">中文方言</span>
-                <span class="m-tag">轻量</span>
+                <span class="m-tag highlight">中文方言</span>
+                <span class="m-tag">普通话口音</span>
+                <span class="m-tag">适应高噪声环境</span>
               </div>
             </div>
             <div class="model-specs">
@@ -519,7 +519,7 @@
                 <span class="model-quant">INT8 · 1.42 GB</span>
               </div>
               <p class="model-desc">
-                NVIDIA Canary 1B v2 的完整 INT8 ONNX 高精度量化版，适合大内存主力机型，提供最佳的 25 种欧洲语言识别与英语双向互译质量。
+                支持 25 种欧洲语言离线转写，及与英语的双向互译。相比 Q4_K GGUF 版保留了高权重精度，体积与运行内存占用较大，适合大内存手机挑战。
               </p>
               <div class="model-tags">
                 <span class="m-tag">高准确率</span>
