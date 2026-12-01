@@ -21,6 +21,7 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.animation.ValueAnimator
@@ -39,6 +40,7 @@ import androidx.core.view.doOnAttach
 import androidx.core.view.doOnPreDraw
 import androidx.core.widget.ImageViewCompat
 import kotlin.math.roundToInt
+import kotlin.math.abs
 import com.freespeak.ime.FreeSpeakApplication
 import com.freespeak.ime.R
 import com.freespeak.ime.audio.AudioRecorder
@@ -106,6 +108,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
     private var waveformView: VoiceWaveformView? = null
     private var btnMic: ImageButton? = null
     private var btnEnter: TextView? = null
+    private var enterKeyCursorGesture: EnterKeyCursorGesture? = null
 
     private val clipboardChangedListener = ClipboardManager.OnPrimaryClipChangedListener {
         knownEmptyPrimaryClip = false
@@ -288,9 +291,16 @@ class FreeSpeakInputMethodService : InputMethodService() {
             }
         }
 
-        btnEnter?.setOnClickListener { v ->
-            v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-            performSmartEnter()
+        btnEnter?.let { key ->
+            enterKeyCursorGesture = EnterKeyCursorGesture(
+                touchSlop = ViewConfiguration.get(key.context).scaledTouchSlop.toFloat(),
+                stepDistance = 12f * key.resources.displayMetrics.density,
+            )
+            key.setOnClickListener { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                performSmartEnter()
+            }
+            key.setOnTouchListener { v, event -> handleEnterKeyTouch(v, event) }
         }
 
         btnMic?.setOnTouchListener { v, event ->
@@ -410,6 +420,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
 
     override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
         super.onStartInput(attribute, restarting)
+        cancelEnterKeyTouch()
         if (!restarting) {
             clearUndoHistory()
             quickBarController.resetPairedStates()
@@ -419,6 +430,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
 
     override fun onFinishInputView(finishingInput: Boolean) {
         super.onFinishInputView(finishingInput)
+        cancelEnterKeyTouch()
         if (isTapSessionRecording || isHoldSessionRecording) {
             serviceScope.launch {
                 audioRecorder.cancel()
@@ -978,6 +990,42 @@ class FreeSpeakInputMethodService : InputMethodService() {
             else -> R.string.ime_key_return
         }
         btnEnter?.setText(resId)
+    }
+
+    private fun handleEnterKeyTouch(view: View, event: MotionEvent): Boolean {
+        val gesture = enterKeyCursorGesture ?: return false
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                gesture.start(event.rawX, event.rawY)
+                view.isPressed = true
+            }
+            MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> {
+                // Check the release coordinates too: a quick flick may have no MOVE event.
+                val steps = gesture.move(event.rawX, event.rawY)
+                val released = event.actionMasked == MotionEvent.ACTION_UP
+                val click = released && gesture.finish()
+                view.isPressed = !released && gesture.isPressed
+                if (steps != 0) {
+                    moveCursor(steps)
+                } else if (click) {
+                    view.performClick()
+                }
+            }
+            MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN -> cancelEnterKeyTouch()
+        }
+        return true
+    }
+
+    private fun cancelEnterKeyTouch() {
+        enterKeyCursorGesture?.cancel()
+        btnEnter?.isPressed = false
+    }
+
+    private fun moveCursor(steps: Int) {
+        // Undo entries are relative to the cursor, so they are stale after navigation.
+        clearUndoHistory()
+        val keyCode = if (steps < 0) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_RIGHT
+        repeat(abs(steps)) { sendDownUpKeyEvents(keyCode) }
     }
 
     private fun performSmartEnter() {
