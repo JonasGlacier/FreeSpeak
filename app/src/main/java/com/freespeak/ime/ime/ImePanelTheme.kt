@@ -14,6 +14,7 @@ import androidx.core.graphics.ColorUtils
 import com.freespeak.ime.data.ImeColorScheme
 import com.freespeak.ime.ui.theme.DefaultDarkColorScheme
 import com.freespeak.ime.ui.theme.DefaultLightColorScheme
+import com.freespeak.ime.ui.theme.NothingRed
 
 data class ImePanelPalette(
     val panelBg: Int,
@@ -63,7 +64,7 @@ object ImePanelTheme {
                 micBg = 0xFF111111.toInt(),
                 micFg = 0xFFFFFFFF.toInt(),
                 micRipple = 0x33FFFFFF,
-                micCancelBg = 0xFF757575.toInt(),
+                micCancelBg = NothingRed.toArgb(),
                 micCancelFg = 0xFFFFFFFF.toInt(),
             )
         } else {
@@ -79,7 +80,7 @@ object ImePanelTheme {
                 micBg = 0xFFEDEDED.toInt(),
                 micFg = 0xFF141414.toInt(),
                 micRipple = 0x26000000,
-                micCancelBg = 0xFF616161.toInt(),
+                micCancelBg = NothingRed.toArgb(),
                 micCancelFg = 0xFFFFFFFF.toInt(),
             )
         }

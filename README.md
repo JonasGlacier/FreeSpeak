@@ -63,7 +63,7 @@ numbers, percentages, dates, times, currency and units across every ASR engine.
 English (NVIDIA NeMo) and Mandarin (WeTextProcessing) are bundled out of
 the box; German, French, Spanish, Japanese, Russian and Portuguese download
 automatically when selected under **Models → Languages** (or on demand from the
-[ITN pack release](https://github.com/JonasGlacier/FreeSpeak/releases/tag/nemo-itn-46116782750-1)).
+[ITN pack release](https://github.com/RossemLab/FreeSpeak/releases/tag/nemo-itn-46116782750-1)).
 See [pack export and publishing instructions](tools/nemo-itn-export/README.md).
 
 ### Building from Source
