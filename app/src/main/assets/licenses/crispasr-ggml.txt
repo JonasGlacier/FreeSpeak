@@ -1,4 +1,4 @@
-CrispASR and ggml (Canary GGUF backend)
+CrispASR and ggml (Canary & Parakeet GGUF backends)
 
 MIT License
 

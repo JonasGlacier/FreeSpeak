@@ -128,6 +128,8 @@
     <string name="model_desc_canary_1b_v2_int8">NVIDIA Canary 1B v2 の 8-bit ONNX 量子化版。欧州 25 言語の文字起こしと英語双方向翻訳に対応し、Q4_K 版より高精度な一方、容量と必要メモリが大きくなります。</string>
     <string name="model_desc_rumble_2_flash">Qwen3-ASR アーキテクチャを採用した Reson8 の 0.5B 多言語モデル（45 言語対応）。モデル設定から算用数字変換・フィラー除去・言い直し整理を個別に切り替えられます。</string>
     <string name="model_desc_fluid_speech_pro">FluidVoice Labs の 0.63B FastConformer-TDT モデル（CC BY 4.0、欧州 25 言語対応）。標準グラフとフィラー・言い淀みを自動除去するクリーンモードグラフを内蔵しています。</string>
+    <string name="model_desc_parakeet_tdt_ctc_110m">最軽量・最速の英語専用モデル。NVIDIA の 110M FastConformer ハイブリッドモデルを 4-bit GGUF（約 75 MB）に量子化し、単一パス CTC デコードによる超高速推論・省メモリ・大文字小文字および句読点出力を実現します。</string>
+    <string name="model_desc_parakeet_ultra">欧州 25 言語対応の高精度モデル。Moondream が Parakeet TDT 0.6B v3 を追加学習した 0.6B FastConformer-TDT モデル（CC BY 4.0、4-bit GGUF 量子化版）で、自動言語判定・高い耐騒音性・自然な句読点付与を備えています。</string>
     <string name="action_pause">一時停止</string>
     <string name="action_resume">再開</string>
     <string name="action_search">検索</string>

@@ -110,6 +110,8 @@
     <string name="model_desc_canary_1b_v2_int8">NVIDIA Canary 1B v2 的 8-bit ONNX 量化版，支援 25 種歐洲語言離線轉寫及與英語的雙向語音互譯。相比 Q4_K GGUF 版保留更高權重精度，但體積與記憶體佔用較大。</string>
     <string name="model_desc_rumble_2_flash">Reson8 基於 Qwen3-ASR 架構訓練的 0.5B 多語種語音模型（14 層解碼器），支援中、粵、英、日、韓等 45 種語言。內建格式控制標記，可在模型設定中獨立切換阿拉伯數字、贅詞過濾與重複詞清理。</string>
     <string name="model_desc_fluid_speech_pro">FluidVoice Labs 基於 FastConformer-TDT 架構推出的 0.63B 模型（CC BY 4.0），支援 25 種歐洲語言自動轉寫。內建標準與口語淨化（Clean Mode）雙計算圖，開啟後可自動剔除贅詞與口誤重複。</string>
+    <string name="model_desc_parakeet_tdt_ctc_110m">最輕量快速的純英語選擇。NVIDIA 1.1 億參數 FastConformer 混合模型的 4-bit GGUF 量化版（約 75 MB），自動採用單步 CTC 非自迴歸解碼，具備極速回應、極低記憶體佔用與原生大小寫標點輸出。</string>
+    <string name="model_desc_parakeet_ultra">25 種歐洲語言的高準確率選擇。Moondream 基於 Parakeet TDT 0.6B v3 深度後訓練的多語種模型（CC BY 4.0，4-bit GGUF 量化版），支援 25 種歐洲語言自動辨識、強抗噪長句聽寫與自然標點輸出。</string>
 
     <string name="sub_mirror_desc">切換下載鏡像來源、從本機匯入模型壓縮檔，或訂閱社群 JSON 模型清單。</string>
     <string name="mirror_section_title">下載鏡像來源</string>

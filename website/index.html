@@ -235,7 +235,7 @@
             <div class="n-card-meta"><span>INTEGRITY // RAW TEXT</span><span>[SYS.02]</span></div>
             <h3>Zero Censorship, Zero Telemetry</h3>
             <p>
-              No app-level word blacklists, content moderation, crash uploads, or usage tracking. Includes offline <strong>OpenCC 1.1.9</strong> conversion for Simplified, Taiwan Traditional (with local idioms), and Hong Kong variants.
+              No word blacklists, content moderation, crash uploads, or usage tracking. Your voice typing keyboard won't compromise your privacy.
             </p>
             <div class="bento-visual">
               <div class="itn-demo-list">
@@ -329,7 +329,7 @@
         <div class="filter-bar" role="tablist" aria-label="Filter voice models">
           <button type="button" class="filter-btn active" data-filter="all">All Models</button>
           <button type="button" class="filter-btn" data-filter="translation">Speech Translation</button>
-          <button type="button" class="filter-btn" data-filter="compact">Compact (&lt;300 MB)</button>
+          <button type="button" class="filter-btn" data-filter="compact">Compact (&lt;400 MB)</button>
         </div>
 
         <div class="models-grid">
@@ -397,24 +397,25 @@
             </div>
           </article>
 
-          <!-- Rumble-2-Flash -->
-          <article class="model-card" data-categories="">
+          <!-- Rparakeet TDT-CDC 110m -->
+          <article class="model-card" data-categories="compact">
             <div>
               <div class="model-top">
-                <h3 class="model-name">Rumble-2-Flash</h3>
-                <span class="model-quant">INT8 · 656 MB</span>
+                <h3 class="model-name">Rparakeet TDT-CDC 110m</h3>
+                <span class="model-quant">Q4_K · 75 MB</span>
               </div>
               <p class="model-desc">
-                Reson8's 0.5B Qwen3-ASR model supporting 45 languages. Features built-in formatting tokens that let you toggle digit conversion and cleanup in model settings.
+                The lightest and fastest English-only choice. NVIDIA's compact 110M FastConformer hybrid model quantized to 4-bit GGUF with minimal RAM usage.
               </p>
               <div class="model-tags">
-                <span class="m-tag">45 Languages</span>
-                <span class="m-tag">Filler Removal</span>
+                <span class="m-tag highlight">Low RAM</span>
+                <span class="m-tag">English</span>
+                <span class="m-tag">Fastest</span>
               </div>
             </div>
             <div class="model-specs">
-              <span>ENGINE: QWEN3 JNI</span>
-              <span>RAM: ~2.3 GB</span>
+              <span>ENGINE: PARAKEET GGUF</span>
+              <span>RAM: ~400 MB</span>
             </div>
           </article>
 
@@ -503,25 +504,24 @@
             </div>
           </article>
 
-          <!-- Canary 1B v2 ONNX INT8 -->
-          <article class="model-card" data-categories="translation">
+          <!-- Parakeet Ultra -->
+          <article class="model-card" data-categories="compact">
             <div>
               <div class="model-top">
-                <h3 class="model-name">Canary 1B v2 (ONNX)</h3>
-                <span class="model-quant">INT8 · 1.42 GB</span>
+                <h3 class="model-name">Parakeet Ultra</h3>
+                <span class="model-quant">Q4_K · 384 MB</span>
               </div>
               <p class="model-desc">
-                Full INT8 ONNX quantization of NVIDIA Canary 1B v2 for flagship devices—maximum accuracy across 25 European languages and bidirectional English speech translation.
+                Moondream's post-trained 0.6B FastConformer-TDT model quantized to 4-bit GGUF, automatic language detection across 25 European languages. High-accuracy with noise robustness. 
               </p>
               <div class="model-tags">
                 <span class="m-tag">High Accuracy</span>
                 <span class="m-tag">25 EU Langs</span>
-                <span class="m-tag">Translation</span>
               </div>
             </div>
             <div class="model-specs">
-              <span>ENGINE: CANARY ONNX</span>
-              <span>RAM: ~2.3 GB</span>
+              <span>ENGINE: PARAKEET GGUF</span>
+              <span>RAM: ~1.0 GB</span>
             </div>
           </article>
         </div>

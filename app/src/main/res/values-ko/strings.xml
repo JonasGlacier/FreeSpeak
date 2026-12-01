@@ -128,6 +128,8 @@
     <string name="model_desc_canary_1b_v2_int8">NVIDIA Canary 1B v2의 8-bit ONNX 양자화 버전으로 유럽 25개 언어 전사 및 영어 양방향 번역을 지원합니다. Q4_K 버전보다 정밀도가 높지만 용량과 메모리 사용량이 더 큽니다.</string>
     <string name="model_desc_rumble_2_flash">Qwen3-ASR 아키텍처 기반 Reson8의 0.5B 다국어 모델(45개 언어 지원)입니다. 모델 설정에서 숫자 표기, 추임새 제거, 반복어 정리를 개별적으로 제어할 수 있습니다.</string>
     <string name="model_desc_fluid_speech_pro">FluidVoice Labs의 0.63B FastConformer-TDT 모델(CC BY 4.0, 유럽 25개 언어 지원)입니다. 기본 그래프와 추임새·말더듬을 즉시 제거하는 클린 모드 그래프를 함께 제공합니다.</string>
+    <string name="model_desc_parakeet_tdt_ctc_110m">가장 가볍고 빠른 영어 전용 모델입니다. NVIDIA의 110M FastConformer 하이브리드 모델을 4-bit GGUF(약 75MB)로 양자화하여 단일 패스 CTC 디코딩으로 초저지연·최소 메모리 사용량 및 대소문자와 문장부호 출력을 제공합니다.</string>
+    <string name="model_desc_parakeet_ultra">유럽 25개 언어를 위한 고정확도 모델입니다. Moondream이 후속 학습한 0.6B FastConformer-TDT 모델(CC BY 4.0, 4-bit GGUF 양자화)로 자동 언어 감지, 뛰어난 소음 내성, 자연스러운 문장부호를 제공합니다.</string>
     <string name="action_pause">일시정지</string>
     <string name="action_resume">이어받기</string>
     <string name="action_search">검색</string>

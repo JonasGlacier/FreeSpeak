@@ -11,6 +11,7 @@ enum class EngineType(val displayName: String, val shortName: String) {
     QWEN3_ASR("Qwen3-ASR (ONNX + JNI)", "QWEN3 JNI"),
     CANARY_ONNX("Canary (ONNX)", "CANARY ONNX"),
     CANARY_GGUF("Canary (GGUF JNI)", "CANARY GGUF"),
+    PARAKEET_GGUF("Parakeet (GGUF JNI)", "PARAKEET GGUF"),
     FLUID_TDT("Fluid TDT (ONNX)", "TDT ONNX"),
 }
 
@@ -106,7 +107,8 @@ val ModelManifest.hasRumbleFormatting: Boolean
     get() = engineType == EngineType.QWEN3_ASR && runtimeConfig.rumbleFormatting
 
 val ModelManifest.canHintLanguage: Boolean
-    get() = engineType != EngineType.FLUID_TDT && (supportsLanguageHint ?: (engineType != EngineType.FUN_ASR_ONNX || id == "sense-voice-small-int8"))
+    get() = engineType != EngineType.FLUID_TDT && engineType != EngineType.PARAKEET_GGUF &&
+        (supportsLanguageHint ?: (engineType != EngineType.FUN_ASR_ONNX || id == "sense-voice-small-int8"))
 
 @Serializable
 data class ExternalModelCatalog(
@@ -169,6 +171,14 @@ object ModelManifestCodec {
                 "Select a folder with one Canary GGUF model"
             }
             return ModelManifest(fallbackId, fallbackName, "Imported Canary 1B v2 GGUF", EngineType.CANARY_GGUF,
+                sizeBytes = totalBytes, languages = CanaryLanguages.v2, quantization = "GGUF",
+                runtimeConfig = ModelRuntimeConfig(primaryModelFile = weights), sourceTag = "local")
+        }
+        if (preferredEngine == EngineType.PARAKEET_GGUF) {
+            val weights = requireNotNull(relPaths.singleOrNull { it.endsWith(".gguf", ignoreCase = true) }) {
+                "Select a folder with one Parakeet GGUF model"
+            }
+            return ModelManifest(fallbackId, fallbackName, "Imported Parakeet GGUF model", EngineType.PARAKEET_GGUF,
                 sizeBytes = totalBytes, languages = CanaryLanguages.v2, quantization = "GGUF",
                 runtimeConfig = ModelRuntimeConfig(primaryModelFile = weights), sourceTag = "local")
         }
@@ -256,16 +266,17 @@ object ModelManifestCodec {
             )
         }
 
-        // 3. Default: Canary GGUF (.gguf)
+        // 3. Default: GGUF (.gguf) — auto-detect Parakeet vs Canary from GGUF header / filename
         val ggufWeights = relPaths.firstOrNull {
             it.endsWith(".gguf", ignoreCase = true)
         } ?: throw IllegalArgumentException("No supported model weights (.onnx / .gguf) found")
 
+        val isParakeet = isParakeetGguf(File(modelDir, ggufWeights))
         return ModelManifest(
             id = fallbackId,
             name = fallbackName,
-            description = "Imported Canary GGUF model",
-            engineType = EngineType.CANARY_GGUF,
+            description = if (isParakeet) "Imported Parakeet GGUF model" else "Imported Canary GGUF model",
+            engineType = if (isParakeet) EngineType.PARAKEET_GGUF else EngineType.CANARY_GGUF,
             sizeBytes = totalBytes,
             languages = CanaryLanguages.v2,
             quantization = "GGUF",
@@ -274,6 +285,50 @@ object ModelManifestCodec {
             ),
             sourceTag = "local",
         )
+    }
+
+    internal fun isParakeetGguf(file: File): Boolean {
+        runCatching {
+            file.inputStream().use { input ->
+                val buf = ByteArray(8192)
+                var readTotal = 0
+                while (readTotal < buf.size) {
+                    val n = input.read(buf, readTotal, buf.size - readTotal)
+                    if (n <= 0) break
+                    readTotal += n
+                }
+                if (readTotal >= 32 &&
+                    buf[0] == 'G'.code.toByte() &&
+                    buf[1] == 'G'.code.toByte() &&
+                    buf[2] == 'U'.code.toByte() &&
+                    buf[3] == 'F'.code.toByte()
+                ) {
+                    val key = "general.architecture".toByteArray(Charsets.US_ASCII)
+                    outer@ for (i in 24..(readTotal - key.size - 12)) {
+                        for (k in key.indices) {
+                            if (buf[i + k] != key[k]) continue@outer
+                        }
+                        val valOffset = i + key.size
+                        val valType = (buf[valOffset].toInt() and 0xFF) or
+                            ((buf[valOffset + 1].toInt() and 0xFF) shl 8) or
+                            ((buf[valOffset + 2].toInt() and 0xFF) shl 16) or
+                            ((buf[valOffset + 3].toInt() and 0xFF) shl 24)
+                        if (valType == 8) { // GGUF_TYPE_STRING
+                            var strLen = 0L
+                            for (b in 0 until 8) {
+                                strLen = strLen or ((buf[valOffset + 4 + b].toLong() and 0xFFL) shl (b * 8))
+                            }
+                            if (strLen in 1..64 && valOffset + 12 + strLen.toInt() <= readTotal) {
+                                val arch = String(buf, valOffset + 12, strLen.toInt(), Charsets.UTF_8)
+                                return arch.equals("parakeet", ignoreCase = true)
+                            }
+                        }
+                        break
+                    }
+                }
+            }
+        }
+        return file.name.contains("parakeet", ignoreCase = true)
     }
 
     /**
@@ -305,7 +360,8 @@ object ModelManifestCodec {
             EngineType.CANARY_ONNX -> listOf(cfg.encoderFile, cfg.decoderFile, cfg.vocabFile).all { path ->
                 path != null && File(modelDir, path).let { it.isFile && it.length() > 0L }
             }
-            EngineType.CANARY_GGUF -> cfg.primaryModelFile?.let { File(modelDir, it).let { f -> f.isFile && f.length() > 0L } } == true
+            EngineType.CANARY_GGUF, EngineType.PARAKEET_GGUF ->
+                cfg.primaryModelFile?.let { File(modelDir, it).let { f -> f.isFile && f.length() > 0L } } == true
             EngineType.FLUID_TDT -> FluidSpeechFiles.required.all { File(modelDir, it).let { f -> f.isFile && f.length() > 0L } }
         }
     }

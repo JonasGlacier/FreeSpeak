@@ -28,8 +28,9 @@ foreach(target IN ITEMS ggml-base ggml-cpu)
     target_compile_options(${target} PRIVATE -O3)
 endforeach()
 
-add_library(freespeak_canary_gguf SHARED canary_jni.cpp
+add_library(freespeak_canary_gguf SHARED canary_jni.cpp parakeet_jni.cpp
     ${crispasr_SOURCE_DIR}/src/canary.cpp
+    ${crispasr_SOURCE_DIR}/src/parakeet.cpp
     ${crispasr_SOURCE_DIR}/src/crispasr_imatrix.cpp
     ${crispasr_SOURCE_DIR}/src/core/mel.cpp
     ${crispasr_SOURCE_DIR}/src/core/gguf_loader.cpp)

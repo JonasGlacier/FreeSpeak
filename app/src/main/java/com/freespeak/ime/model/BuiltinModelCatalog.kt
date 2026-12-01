@@ -33,6 +33,8 @@ object BuiltinModelCatalog {
         "canary-1b-v2-int8" -> R.string.model_desc_canary_1b_v2_int8
         "rumble-2-flash-int8" -> R.string.model_desc_rumble_2_flash
         "fluid-speech-pro-int8" -> R.string.model_desc_fluid_speech_pro
+        "parakeet-tdt_ctc-110m-q4_k" -> R.string.model_desc_parakeet_tdt_ctc_110m
+        "parakeet-ultra-q4_k" -> R.string.model_desc_parakeet_ultra
         else -> null
     }
 
@@ -100,6 +102,64 @@ object BuiltinModelCatalog {
         files = listOf(canaryFile(CANARY_GGUF_FILE, 610_746_016L,
             "5027f74ba0eb9bb707b14a11c7a68510a704748bb392e5f3af45115329ee501d", CANARY_GGUF_REPO, CANARY_GGUF_REVISION)),
         runtimeConfig = ModelRuntimeConfig(primaryModelFile = CANARY_GGUF_FILE, numMels = 128),
+    )
+
+    private const val PARAKEET_110M_REPO = "cstr/parakeet-tdt_ctc-110m-GGUF"
+    private const val PARAKEET_110M_REVISION = "6432cc0f804c91dae1e8d4dacf27c02c3627a7e7"
+    private const val PARAKEET_110M_FILE = "parakeet-tdt_ctc-110m-q4_k.gguf"
+    private val parakeet110mGguf = ModelManifest(
+        id = "parakeet-tdt_ctc-110m-q4_k",
+        name = "Parakeet TDT-CTC 110M",
+        description = "The lightest and fastest English-only choice. NVIDIA's compact 110M FastConformer hybrid model quantized to 4-bit GGUF (~75 MB), running single-pass CTC decoding with mixed-case output, natural punctuation, and minimal RAM usage.",
+        engineType = EngineType.PARAKEET_GGUF,
+        version = "110m-q4_k",
+        sizeBytes = 78_143_296L,
+        languages = listOf("en"),
+        quantization = "Q4_K",
+        recommendedRamMb = 384,
+        sourceRepo = PARAKEET_110M_REPO,
+        sourceRevision = PARAKEET_110M_REVISION,
+        supportsLanguageHint = false,
+        optional = false,
+        files = listOf(
+            canaryFile(
+                name = PARAKEET_110M_FILE,
+                bytes = 78_143_296L,
+                hash = "750992a0d26614e6a0819f8e6b6cf15732d741891f8d332ea706efc27e51c0de",
+                repo = PARAKEET_110M_REPO,
+                revision = PARAKEET_110M_REVISION,
+            ),
+        ),
+        runtimeConfig = ModelRuntimeConfig(primaryModelFile = PARAKEET_110M_FILE, numMels = 80),
+    )
+
+    private const val PARAKEET_ULTRA_REPO = "cstr/parakeet-ultra-GGUF"
+    private const val PARAKEET_ULTRA_REVISION = "252cd632a21e98ba5edbdeb61c7274d01c54cb73"
+    private const val PARAKEET_ULTRA_FILE = "parakeet-ultra-q4_k.gguf"
+    private val parakeetUltraGguf = ModelManifest(
+        id = "parakeet-ultra-q4_k",
+        name = "Parakeet Ultra",
+        description = "High-accuracy choice across 25 European languages. Moondream's post-trained 0.6B FastConformer-TDT model (CC BY 4.0) quantized to 4-bit GGUF, delivering top accuracy, automatic language detection, noise robustness, and natural punctuation.",
+        engineType = EngineType.PARAKEET_GGUF,
+        version = "0.6b-ultra-q4_k",
+        sizeBytes = 402_226_496L,
+        languages = CanaryLanguages.v2,
+        quantization = "Q4_K",
+        recommendedRamMb = 1024,
+        sourceRepo = PARAKEET_ULTRA_REPO,
+        sourceRevision = PARAKEET_ULTRA_REVISION,
+        supportsLanguageHint = false,
+        optional = false,
+        files = listOf(
+            canaryFile(
+                name = PARAKEET_ULTRA_FILE,
+                bytes = 402_226_496L,
+                hash = "09bb4a91da4c14f158ad01829b9bb3d81eedc85156d884e9a9c483dfe09238c6",
+                repo = PARAKEET_ULTRA_REPO,
+                revision = PARAKEET_ULTRA_REVISION,
+            ),
+        ),
+        runtimeConfig = ModelRuntimeConfig(primaryModelFile = PARAKEET_ULTRA_FILE, numMels = 128),
     )
 
     private const val RUMBLE_REPO = "TypeWhisper/Rumble-2-Flash-sherpa-onnx-int8"
@@ -264,6 +324,8 @@ object BuiltinModelCatalog {
                 maxNewTokens = 128,
             ),
         ),
+        parakeetUltraGguf,
+        parakeet110mGguf,
         canaryV2Gguf,
         funAsrMlt,
         ModelManifest(

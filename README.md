@@ -1,6 +1,14 @@
-# FreeSpeak IME: Private Voice Typing
+<div align="center">
+
+<img src="website/assets/favicon.svg" width="96" height="96" alt="">
+
+# FreeSpeak IME: 
+
+### Offline Voice Typing for Android
 
 [English](#english) | [简体中文](#简体中文)
+
+</div>
 
 ---
 

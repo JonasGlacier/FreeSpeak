@@ -238,6 +238,10 @@ class ModelRepository(private val context: Context) {
                 require(isArchive || fileName.endsWith(".gguf", ignoreCase = true)) { "Canary GGUF requires a .gguf file" }
                 ModelRuntimeConfig(primaryModelFile = fileName.takeUnless { isArchive })
             }
+            EngineType.PARAKEET_GGUF -> {
+                require(isArchive || fileName.endsWith(".gguf", ignoreCase = true)) { "Parakeet GGUF requires a .gguf file" }
+                ModelRuntimeConfig(primaryModelFile = fileName.takeUnless { isArchive })
+            }
         }
 
         val manifest = ModelManifest(
@@ -245,7 +249,7 @@ class ModelRepository(private val context: Context) {
             name = name.trim(),
             description = "Custom URL ($fileName)",
             engineType = engineType,
-            languages = if (engineType == EngineType.CANARY_GGUF) CanaryLanguages.v2 else defaultModelLanguages,
+            languages = if (engineType == EngineType.CANARY_GGUF || engineType == EngineType.PARAKEET_GGUF) CanaryLanguages.v2 else defaultModelLanguages,
             files = listOf(
                 ModelFileEntry(
                     relativePath = fileName,

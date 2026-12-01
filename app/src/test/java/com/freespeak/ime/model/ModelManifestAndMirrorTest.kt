@@ -19,7 +19,16 @@ class ModelManifestAndMirrorTest {
     @Test
     fun `builtin catalog contains curated models with descriptions and engine readouts`() {
         val featuredIds = BuiltinModelCatalog.models.filter { !it.optional }.map { it.id }
-        assertEquals(listOf("qwen3-asr-0.6b-int8", "canary-1b-v2-q4_k", "fun-asr-mlt-nano-int8"), featuredIds)
+        assertEquals(
+            listOf(
+                "qwen3-asr-0.6b-int8",
+                "parakeet-ultra-q4_k",
+                "parakeet-tdt_ctc-110m-q4_k",
+                "canary-1b-v2-q4_k",
+                "fun-asr-mlt-nano-int8",
+            ),
+            featuredIds,
+        )
         assertTrue(BuiltinModelCatalog.models.all { it.files.isNotEmpty() && it.description.isNotBlank() })
         for (model in BuiltinModelCatalog.models) {
             assertNotNull("Missing localized description resId for ${model.id}", BuiltinModelCatalog.descriptionResId(model.id))
@@ -40,6 +49,22 @@ class ModelManifestAndMirrorTest {
         assertEquals("csukuangfj/sherpa-onnx-funasr-nano-int8-2025-12-30", funNano.sourceRepo)
         assertEquals(512, funNano.runtimeConfig.maxDecoderContext)
         assertTrue(funNano.files.all { it.sizeBytes != null && !it.sha256.isNullOrBlank() })
+
+        val parakeet110m = BuiltinModelCatalog.models.first { it.id == "parakeet-tdt_ctc-110m-q4_k" }
+        assertEquals("cstr/parakeet-tdt_ctc-110m-GGUF", parakeet110m.sourceRepo)
+        assertEquals("75 MB · PARAKEET GGUF", modelSubtitleReadout(ManagedModelItem(parakeet110m, ModelInstallState.NotInstalled, File("."))))
+        assertEquals(1, parakeet110m.supportedLanguageCount)
+        assertFalse(parakeet110m.hasTranslation)
+        assertFalse(parakeet110m.canHintLanguage)
+        assertTrue(parakeet110m.files.all { it.sizeBytes != null && !it.sha256.isNullOrBlank() })
+
+        val parakeetUltra = BuiltinModelCatalog.models.first { it.id == "parakeet-ultra-q4_k" }
+        assertEquals("cstr/parakeet-ultra-GGUF", parakeetUltra.sourceRepo)
+        assertEquals("384 MB · PARAKEET GGUF", modelSubtitleReadout(ManagedModelItem(parakeetUltra, ModelInstallState.NotInstalled, File("."))))
+        assertEquals(25, parakeetUltra.supportedLanguageCount)
+        assertFalse(parakeetUltra.hasTranslation)
+        assertFalse(parakeetUltra.canHintLanguage)
+        assertTrue(parakeetUltra.files.all { it.sizeBytes != null && !it.sha256.isNullOrBlank() })
     }
 
     @Test
@@ -125,6 +150,30 @@ class ModelManifestAndMirrorTest {
             assertEquals("canary-1b-v2-q4_k.gguf", ggufManifest.runtimeConfig.primaryModelFile)
         } finally {
             ggufDir.deleteRecursively()
+        }
+
+        val parakeetDir = Files.createTempDirectory("test_parakeet_gguf").toFile()
+        try {
+            val header = java.io.ByteArrayOutputStream().apply {
+                write("GGUF".toByteArray(Charsets.US_ASCII))
+                write(byteArrayOf(3, 0, 0, 0)) // version 3
+                write(ByteArray(16)) // tensor_count + kv_count
+                val key = "general.architecture".toByteArray(Charsets.US_ASCII)
+                write(byteArrayOf(key.size.toByte(), 0, 0, 0, 0, 0, 0, 0))
+                write(key)
+                write(byteArrayOf(8, 0, 0, 0)) // GGUF_TYPE_STRING
+                val arch = "parakeet".toByteArray(Charsets.US_ASCII)
+                write(byteArrayOf(arch.size.toByte(), 0, 0, 0, 0, 0, 0, 0))
+                write(arch)
+            }.toByteArray()
+            // Even when renamed without "parakeet" in the filename, GGUF metadata resolves PARAKEET_GGUF.
+            parakeetDir.resolve("custom_weights.gguf").writeBytes(header)
+            val parakeetManifest = ModelManifestCodec.inferOrLoadManifest(parakeetDir, "id-p", "Custom Parakeet")
+            assertEquals(EngineType.PARAKEET_GGUF, parakeetManifest.engineType)
+            assertEquals("custom_weights.gguf", parakeetManifest.runtimeConfig.primaryModelFile)
+            assertTrue(ModelManifestCodec.isModelDirectoryComplete(parakeetDir, parakeetManifest))
+        } finally {
+            parakeetDir.deleteRecursively()
         }
     }
 

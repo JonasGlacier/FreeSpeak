@@ -121,6 +121,8 @@
     <string name="model_desc_canary_1b_v2_int8">8-bit ONNX build of NVIDIA\'s 1B Canary v2 covering 25 European languages and bidirectional English speech translation. Retains higher weight precision than Q4_K GGUF at the cost of a larger download and higher RAM usage.</string>
     <string name="model_desc_rumble_2_flash">Reson8\'s 0.5B Qwen3-ASR model (14-layer decoder) supporting 45 languages. Features built-in formatting tokens that let you toggle digit conversion, filler-word removal, and repetition cleanup in model settings.</string>
     <string name="model_desc_fluid_speech_pro">FluidVoice Labs\' 0.63B FastConformer-TDT model (CC BY 4.0) for automatic recognition across 25 European languages. Ships with dual standard and Clean Mode graphs to strip spoken fillers and false starts on the fly.</string>
+    <string name="model_desc_parakeet_tdt_ctc_110m">The lightest and fastest English-only choice. NVIDIA\'s compact 110M FastConformer hybrid model quantized to 4-bit GGUF (~75 MB), running single-pass CTC decoding with mixed-case output, natural punctuation, and minimal RAM usage.</string>
+    <string name="model_desc_parakeet_ultra">High-accuracy choice across 25 European languages. Moondream\'s post-trained 0.6B FastConformer-TDT model (CC BY 4.0) quantized to 4-bit GGUF, delivering top accuracy, automatic language detection, noise robustness, and natural punctuation.</string>
 
     <!-- Sub-screen: Download Source & Custom Models -->
     <string name="sub_mirror_desc">Configure model download mirrors, import offline archives, or subscribe to community JSON model feeds.</string>
