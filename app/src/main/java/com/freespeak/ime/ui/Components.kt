@@ -320,6 +320,7 @@ internal fun ModelRow(
             when (state) {
                 ModelInstallState.NotInstalled ->
                     IconAction(Icons.Outlined.Download, stringResource(R.string.action_download), onDownload, enabled = enabled)
+                ModelInstallState.Preparing -> Spacer(Modifier.size(48.dp))
                 is ModelInstallState.Downloading ->
                     IconAction(Icons.Outlined.Pause, stringResource(R.string.action_pause), onCancel)
                 ModelInstallState.Extracting ->
@@ -341,6 +342,12 @@ internal fun ModelRow(
     ) {
         val progressPad = Modifier.padding(start = if (showSelector) 34.dp else 0.dp, end = 12.dp)
         when (state) {
+            ModelInstallState.Preparing -> {
+                Spacer(Modifier.height(10.dp))
+                ThinProgress(null, progressPad)
+                Spacer(Modifier.height(6.dp))
+                Readout(stringResource(R.string.model_preparing_download), progressPad)
+            }
             is ModelInstallState.Downloading -> {
                 Spacer(Modifier.height(10.dp))
                 ThinProgress(state.progress, progressPad)
@@ -542,11 +549,14 @@ internal fun ModelDetailSheet(
                         Readout("${formatBytes(state.downloadedBytes)} / ${formatBytes(state.totalBytes)}")
                     }
                 }
-                ModelInstallState.Extracting -> {
+                ModelInstallState.Preparing, ModelInstallState.Extracting -> {
                     Spacer(Modifier.height(18.dp))
                     ThinProgress(null)
                     Spacer(Modifier.height(6.dp))
-                    Readout(stringResource(R.string.model_extracting))
+                    Readout(stringResource(
+                        if (state == ModelInstallState.Preparing) R.string.model_preparing_download
+                        else R.string.model_extracting
+                    ))
                 }
                 is ModelInstallState.Error -> {
                     Spacer(Modifier.height(14.dp))
@@ -579,10 +589,13 @@ internal fun ModelDetailSheet(
                             modifier = Modifier.weight(1f),
                         )
                     }
-                    ModelInstallState.Extracting -> {
+                    ModelInstallState.Preparing, ModelInstallState.Extracting -> {
                         SheetSecondaryButton(
                             icon = null,
-                            text = stringResource(R.string.model_extracting),
+                            text = stringResource(
+                                if (state == ModelInstallState.Preparing) R.string.action_download
+                                else R.string.model_extracting
+                            ),
                             onClick = {},
                             enabled = false,
                             modifier = Modifier.weight(1f),

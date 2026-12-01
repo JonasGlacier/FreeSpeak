@@ -6,9 +6,11 @@ import android.provider.OpenableColumns
 import com.freespeak.ime.data.UserSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,6 +37,7 @@ import java.util.concurrent.TimeUnit
 
 sealed interface ModelInstallState {
     data object NotInstalled : ModelInstallState
+    data object Preparing : ModelInstallState
     data class Downloading(
         val progress: Float,
         val downloadedBytes: Long,
@@ -107,19 +110,13 @@ class ModelRepository(private val context: Context) {
     }
 
     fun refreshLocalInventory() {
-        val allManifests = allKnownManifests()
-        val activeMap = _downloadStates.value
-        val items = allManifests.map { manifest ->
+        val inventory = allKnownManifests().map { manifest ->
             val dir = getModelDirectory(manifest.id)
-            val transientState = activeMap[manifest.id]
             val finalState = when {
-                transientState is ModelInstallState.Downloading ||
-                    transientState is ModelInstallState.Extracting -> transientState
                 ModelManifestCodec.isModelDirectoryComplete(dir, manifest) -> {
                     val diskSize = dir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
                     ModelInstallState.Installed(diskSize)
                 }
-                transientState is ModelInstallState.Error -> transientState
                 else -> {
                     val onDisk = if (dir.isDirectory) {
                         dir.walkTopDown().filter { it.isFile && it.name != ModelManifestCodec.MANIFEST_FILE_NAME }
@@ -138,7 +135,11 @@ class ModelRepository(private val context: Context) {
                 modelDir = dir,
             )
         }
-        _models.value = items
+        _models.update {
+            // Apply current download states at publication, after the disk scan.
+            val transient = _downloadStates.value
+            inventory.map { it.withTransientState(transient[it.manifest.id]) }
+        }
     }
 
     private fun allKnownManifests(): List<ModelManifest> {
@@ -270,11 +271,9 @@ class ModelRepository(private val context: Context) {
         settings: UserSettings,
         onInstalled: ((ModelManifest) -> Unit)? = null,
     ) {
-        if (activeJobs.containsKey(manifest.id)) return
-
-        val job = scope.launch {
-            val modelDir = getModelDirectory(manifest.id).apply { mkdirs() }
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
+                val modelDir = getModelDirectory(manifest.id).apply { mkdirs() }
                 var completedBytesAcrossFiles = 0L
                 val declaredTotal = manifest.sizeBytes.coerceAtLeast(0L)
 
@@ -356,29 +355,42 @@ class ModelRepository(private val context: Context) {
                 refreshLocalInventory()
                 onInstalled?.invoke(finalizedManifest)
             } catch (ce: CancellationException) {
-                clearTransientState(manifest.id)
-                refreshLocalInventory()
                 throw ce
             } catch (e: Exception) {
+                ensureActive()
                 updateTransientState(
                     manifest.id,
                     ModelInstallState.Error(e.message ?: "Download failed")
                 )
-            } finally {
-                activeJobs.remove(manifest.id)
             }
         }
-        activeJobs[manifest.id] = job
+        synchronized(activeJobs) {
+            if (activeJobs.putIfAbsent(manifest.id, job) != null) {
+                job.cancel()
+                return
+            }
+            // Publish before scheduling any file or network work, for every download entry point.
+            updateTransientState(manifest.id, ModelInstallState.Preparing)
+            job.invokeOnCompletion { cause ->
+                try {
+                    if (cause is CancellationException) {
+                        clearTransientState(manifest.id)
+                        refreshLocalInventory()
+                    }
+                } finally {
+                    activeJobs.remove(manifest.id, job)
+                }
+            }
+            job.start()
+        }
     }
 
     fun cancelDownload(modelId: String) {
-        activeJobs.remove(modelId)?.cancel()
-        clearTransientState(modelId)
-        refreshLocalInventory()
+        synchronized(activeJobs) { activeJobs[modelId] }?.cancel()
     }
 
     suspend fun deleteModel(modelId: String) = withContext(Dispatchers.IO) {
-        cancelDownload(modelId)
+        synchronized(activeJobs) { activeJobs[modelId] }?.cancelAndJoin()
         val dir = getModelDirectory(modelId)
         if (dir.exists()) {
             dir.deleteRecursively()
@@ -516,6 +528,7 @@ class ModelRepository(private val context: Context) {
                             // Throws on cancellation so a partial file is never promoted to complete.
                             ensureActive()
                             val read = input.read(buf)
+                            ensureActive()
                             if (read == -1) break
                             raf.write(buf, 0, read)
                             downloaded += read
@@ -643,8 +656,20 @@ class ModelRepository(private val context: Context) {
 
     private fun updateTransientState(modelId: String, state: ModelInstallState) {
         _downloadStates.update { it + (modelId to state) }
-        refreshLocalInventory()
+        _models.update { items ->
+            val currentState = _downloadStates.value[modelId]
+            items.map { item ->
+                if (item.manifest.id == modelId) item.withTransientState(currentState) else item
+            }
+        }
     }
+
+    private fun ManagedModelItem.withTransientState(transient: ModelInstallState?): ManagedModelItem =
+        if (transient == null || (state is ModelInstallState.Installed && transient is ModelInstallState.Error)) {
+            this
+        } else {
+            copy(state = transient)
+        }
 
     private fun clearTransientState(modelId: String) {
         _downloadStates.update { it - modelId }

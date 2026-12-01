@@ -88,6 +88,7 @@
     <string name="model_size_format">%1$d MB · %2$s</string>
     <string name="model_downloading_format">%1$s · %2$d / %3$d MB (%4$s)</string>
     <string name="model_extracting">正在解壓縮模型檔案…</string>
+    <string name="model_preparing_download">正在準備下載…</string>
 
     <string name="status_input_too_long">錄音超出目前模型的長度限制，請分段錄製。</string>
     <string name="status_output_limited">僅轉錄部分內容 · 已達模型長度限制</string>

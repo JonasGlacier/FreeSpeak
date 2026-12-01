@@ -98,6 +98,7 @@
     <string name="model_size_format">%1$d MB · %2$s</string>
     <string name="model_downloading_format">%1$s · %2$d / %3$d MB (%4$s)</string>
     <string name="model_extracting">Extracting model files…</string>
+    <string name="model_preparing_download">Preparing download…</string>
 
     <string name="status_input_too_long">Recording is too long for this model. Try a shorter clip.</string>
     <string name="status_output_limited">Partial transcription · model limit reached</string>

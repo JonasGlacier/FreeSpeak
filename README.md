@@ -2,9 +2,9 @@
 
 <img src="website/assets/favicon.svg" width="96" height="96" alt="">
 
-# FreeSpeak IME: 
+# FreeSpeak IME
 
-### Offline Voice Typing for Android
+### Private Voice Typing for Android
 
 [English](#english) | [简体中文](#简体中文)
 
