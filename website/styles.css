@@ -439,7 +439,7 @@ h3 em {
   flex-shrink: 0;
   border-radius: 50%;
   background: var(--nothing-red);
-  box-shadow: 0 0 10px var(--nothing-red);
+  box-shadow: 0 0 4px var(--nothing-red);
   animation: ledPulse 2.2s infinite ease-in-out;
 }
 
@@ -756,16 +756,31 @@ html[lang^="zh"] .flaw-card h3 {
   background: var(--surface-2);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-card);
-  padding: 28px 32px;
-  display: flex;
-  flex-wrap: wrap;
+  padding: 0px 28px 0px 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(220px, 0.85fr);
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  gap: 12px 20px;
+  overflow: hidden;
 }
 
 .answer-banner-left {
-  max-width: 720px;
+  max-width: 640px;
+  padding: 8px 0px 16px 0px;
+}
+
+.answer-banner-visual {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-width: 0;
+}
+
+.answer-banner-visual img {
+  display: block;
+  width: min(100%, 400px);
+  height: auto;
+  margin-left: auto;
 }
 
 .answer-banner h3 {
@@ -1308,6 +1323,21 @@ html[lang^="zh"] .flaw-card h3 {
   .span-8 {
     grid-column: span 12;
   }
+
+  .answer-banner {
+    grid-template-columns: 1fr;
+    padding: 24px 22px 8px;
+    gap: 16px;
+  }
+
+  .answer-banner-visual {
+    justify-content: center;
+  }
+
+  .answer-banner-visual img {
+    width: min(100%, 380px);
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 720px) {
@@ -1526,6 +1556,11 @@ html[lang^="zh"] .flaw-card h3 {
   .answer-banner {
     padding: 20px 18px;
     border-radius: 20px;
+  }
+
+  .answer-banner {
+    padding: 20px 16px 4px;
+    gap: 16px;
   }
 
   .n-card-meta {

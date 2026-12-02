@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <!-- ======================== STICKY NAVIGATION ======================== -->
@@ -149,7 +149,7 @@
             <h2 class="section-title">Every voice keyboard forced a <em>compromise</em>. Until now.</h2>
           </div>
           <p class="section-desc">
-            Cloud keyboards rent your privacy back to you for a monthly fee. Stock offline voice is stuck in the past. FreeSpeak runs modern neural ASR directly on ARM64 silicon.
+            Commercial Voice keyboards demand users hand over privacy in exchange for convenience. <strong>FreeSpeak</strong> runs modern neural ASR directly on ARM64 silicon.
           </p>
         </div>
 
@@ -157,18 +157,18 @@
           <article class="flaw-card">
             <div class="flaw-status"><span>01 / CLOUD AI</span><span>✕ SUBSCRIPTION</span></div>
             <h3>Cloud Keyboards</h3>
-            <p>Great punctuation, but require constant connectivity, upload every spoken thought to remote servers, and lock dictation behind costly subscriptions.</p>
+            <p>Great user experience, but upload every spoken thought to remote servers, and lock dictation behind costly subscriptions.</p>
           </article>
 
           <article class="flaw-card">
             <div class="flaw-status"><span>02 / LEGACY OFFLINE</span><span>✕ DATED ASR</span></div>
             <h3>Built-in Offline Voice</h3>
-            <p>Relies on aging acoustic models with weak punctuation and broken code-switching whenever you mix English technical terms into another language.</p>
+            <p>Poorly designed, resulting in terrible user experience. Relies on aging acoustic models with weak punctuation and code-switching.</p>
           </article>
 
           <article class="flaw-card">
             <div class="flaw-status"><span>03 / BIG-TECH IMES</span><span>✕ FILTERED</span></div>
-            <h3>Commercial Big-Tech IMEs</h3>
+            <h3>Chinese Commercial IMEs</h3>
             <p>Bundle background telemetry, behavioral analytics, and silent keyword censorship right inside the most intimate layer of your OS.</p>
           </article>
 
@@ -181,14 +181,18 @@
 
         <div class="answer-banner">
           <div class="answer-banner-left">
-            <div class="mono-label" style="color: var(--nothing-red); margin-bottom: 6px;">THE FREESPEAK APPROACH</div>
-            <h3>Curated models. Polished UI. <em>Clean output.</em></h3>
-            <p>Every worthwhile compact ASR family—Qwen3-ASR, Canary—is benchmarked and custom-wired natively, backed by a refined daily-driver keyboard UI and offline Number Formatting that cleans up raw AI output.</p>
+              <div class="mono-label" style="color: var(--nothing-red); margin-bottom: 6px;">THE FREESPEAK APPROACH</div>
+              <h3>Curated models. Polished UI. <em>Clean output.</em></h3>
+              <p>Every worthwhile compact ASR family—Qwen3-ASR, Canary—is benchmarked and custom-wired natively, backed by a refined daily-driver keyboard UI and offline Number Formatting that cleans up raw AI output.</p>
           </div>
-          <div class="answer-badges">
-            <span class="spec-badge red">0 Network Calls</span>
-            <span class="spec-badge">INT8 &amp; GGUF Q4_K</span>
-            <span class="spec-badge">Auto RAM Unload</span>
+          <div class="answer-banner-visual">
+            <img
+              src="./assets/banner-mockup.webp"
+              alt="FreeSpeak voice keyboard on a phone, showing the line “Voice typing keyboards should be free to use.”"
+              height="1250"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
         </div>
       </div>
@@ -223,7 +227,7 @@
                 <span>→</span>
                 <span class="airgap-node">Local NPU/CPU</span>
                 <span>→</span>
-                <span class="airgap-node airgap-blocked">✕ CLOUD BLOCKED</span>
+                <span class="airgap-node airgap-blocked">✕ OFFLINE</span>
               </div>
             </div>
           </article>
