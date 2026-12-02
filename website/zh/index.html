@@ -99,7 +99,7 @@
               <div class="mono-label">输入法进程零联网请求</div>
             </div>
             <div class="telemetry-cell">
-              <div class="telemetry-val">9<span class="unit">MODELS</span></div>
+              <div class="telemetry-val">10<span class="unit">MODELS</span></div>
               <div class="mono-label">精选端侧语音识别模型</div>
             </div>
             <div class="telemetry-cell">
@@ -138,7 +138,7 @@
         <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>无审查</strong> 无敏感词过滤机制</span>
         <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Silero VAD v5</strong> 智能静音裁剪</span>
         <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>WeText &amp; NeMo ITN</strong> 阿拉伯数字格式化</span>
-        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>OpenCC 1.1.9</strong> 简繁与台湾国语词转换</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>OpenCC 1.1.9</strong> 正统繁简字转换</span>
       </div>
     </div>
 
@@ -216,7 +216,7 @@
             <div class="n-card-meta"><span>PRIVACY // RAM-ONLY</span><span>[SYS.01]</span></div>
             <h3>100% 离线运算，内存即焚</h3>
             <p>
-              输入法服务（<code>InputMethodService</code>）全程零网络请求。录音数据仅在手机本地 RAM 中流转，转写上屏后立即销毁；网络权限仅在你主动进入模型中心下载权重时按需调用。
+              输入法服务（<code>InputMethodService</code>）全程零网络请求。录音数据仅在手机本地 RAM 中流转，转写上屏后立即销毁。你的语音键盘不会上传任何数据。
             </p>
             <div class="bento-visual">
               <div class="airgap-flow">
@@ -231,43 +231,12 @@
             </div>
           </article>
 
-          <!-- Card 2: Uncensored & OpenCC -->
+          <!-- Card 2: Silero VAD v5 -->
           <article class="n-card span-5">
-            <div class="n-card-meta"><span>INTEGRITY // OPENCC 1.1.9</span><span>[SYS.02]</span></div>
-            <h3>正统繁简转换</h3>
-            <p>
-              内置 <strong>OpenCC 1.1.9</strong> 词典，自动转换香港繁体（仅调整字形）与台湾正体（台湾词汇转换）。遇到日文假名自动跳过防误转。
-            </p>
-            <div class="bento-visual">
-              <div class="itn-demo-list">
-                <div class="itn-row"><span class="itn-spoken">软件</span><span class="itn-out">→ 軟體</span></div>
-                <div class="itn-row"><span class="itn-spoken">内存</span><span class="itn-out">→ 記憶體</span></div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Card 3: Universal ITN -->
-          <article class="n-card span-6">
-            <div class="n-card-meta"><span>FORMATTING // WETEXT + NEMO</span><span>[SYS.03]</span></div>
-            <h3>为 AI 输出兜底的数字与日期规整（ITN）</h3>
-            <p>
-              语音识别模型往往把数字输出成啰嗦的汉字或英文单词。FreeSpeak 不依赖具体模型，通过离线逆文本标准化（中文 WeTextProcessing + 英文 NeMo 开箱即用，德/法/西/日/俄/葡按需下载）替 AI 完成收尾，将口语数值、百分比、日期、时间、货币与单位统一写成规范数字。
-            </p>
-            <div class="bento-visual">
-              <div class="itn-demo-list">
-                <div class="itn-row"><span class="itn-spoken">「百分之十八点五」</span><span class="itn-out">→ 18.5%</span></div>
-                <div class="itn-row"><span class="itn-spoken">「下午三点半」</span><span class="itn-out">→ 下午3:30</span></div>
-                <div class="itn-row"><span class="itn-spoken">「一千二百五十美元」</span><span class="itn-out">→ $1,250</span></div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Card 4: Silero VAD v5 -->
-          <article class="n-card span-6">
-            <div class="n-card-meta"><span>DSP // SILERO VAD V5</span><span>[SYS.04]</span></div>
+            <div class="n-card-meta"><span>DSP // SILERO VAD V5</span><span>[SYS.02]</span></div>
             <h3>智能 VAD 静音过滤，拒绝幻觉</h3>
             <p>
-              内置本地 Silero VAD v5 检测有效人声，自动剔除首尾空白与超长停顿，彻底消除离线大模型常见的静音幻觉并大幅节省 CPU 算力；同时绝不切碎完整长句，完美保留上下文标点。
+              内置本地 Silero VAD v5 检测有效人声，自动剔除首尾空白与超长停顿，消除静音幻觉并大幅节省 CPU 算力。
             </p>
             <div class="bento-visual">
               <div class="vad-bars" aria-hidden="true">
@@ -284,21 +253,53 @@
             </div>
           </article>
 
-          <!-- Card 5: Dialects, Code-Switching & Translation -->
-          <article class="n-card span-4">
-            <div class="n-card-meta"><span>MULTILINGUAL // 方言与混输</span><span>[SYS.05]</span></div>
-            <h3>中文方言、中英混说与互译</h3>
+          <!-- Card 3: Universal ITN -->
+          <article class="n-card span-6">
+            <div class="n-card-meta"><span>FORMATTING // WETEXT + NEMO</span><span>[SYS.03]</span></div>
+            <h3>为 AI 输出兜底的数字与日期规整（ITN）</h3>
             <p>
-              发挥现代多模态声学模型优势，精准识别中文方言与中英夹杂表达，自然断句； <strong>Canary</strong> 系列模型支持 25+ 欧洲语言离线双向语音翻译。
+              语音识别模型往往把数字输出成汉字或英文单词。FreeSpeak 通过离线逆文本标准化（WeTextProcessing + NeMo）替 AI 输出收尾，将口语数值、百分比、日期、时间、货币与单位统一写成规范数字。
+            </p>
+            <div class="bento-visual">
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">「百分之十八点五」</span><span class="itn-out">→ 18.5%</span></div>
+                <div class="itn-row"><span class="itn-spoken">「下午三点半」</span><span class="itn-out">→ 下午3:30</span></div>
+                <div class="itn-row"><span class="itn-spoken">「一千二百五十美元」</span><span class="itn-out">→ $1,250</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Filler & Stutter Removal -->
+          <article class="n-card span-6">
+            <div class="n-card-meta"><span>CLEANUP // DISFLUENCY FILTER</span><span>[SYS.04]</span></div>
+            <h3>犹豫填充词与口吃消除</h3>
+            <p>
+              在数字规整前为所有引擎统一滤除犹豫停顿词（<code>呃</code>、<code>嗯</code>、<code>uh</code>、<code>hmm</code>、<code>えーと</code>、<code>äh</code> 等）与口吃重复。严守「宁可漏删、不要误删」原则，精准保护中文叠词、粤语否定词「唔」与德/葡语实词 <code>um</code> 。
+            </p>
+            <div class="bento-visual">
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">「呃，我，呃，我想去」</span><span class="itn-out">→ 我想去</span></div>
+                <div class="itn-row"><span class="itn-spoken">「大概，嗯，两百，呃，五十元」</span><span class="itn-out">→ 大概250元</span></div>
+                <div class="itn-row"><span class="itn-spoken">「Uh, 我们再商量商量」</span><span class="itn-out">→ 我们再商量商量</span></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 5: Dialects & OpenCC -->
+          <article class="n-card span-4">
+            <div class="n-card-meta"><span>MULTILINGUAL // 中文变体</span><span>[SYS.05]</span></div>
+            <h3>中文方言与繁简字转换</h3>
+            <p>
+              多款能识别中文方言和口音的声学模型，支持中英夹杂表达，自然断句；内置 <strong>OpenCC 1.1.9</strong> 词典，自动转换香港繁体与台湾正体。
             </p>
           </article>
 
           <!-- Card 6: Quick Input Bar -->
           <article class="n-card span-4">
-            <div class="n-card-meta"><span>ERGONOMICS // 快捷输入栏</span><span>[SYS.06]</span></div>
-            <h3>多模式快捷输入栏</h3>
+            <div class="n-card-meta"><span>ERGONOMICS // 好用键盘 </span><span>[SYS.06]</span></div>
+            <h3>快捷输入栏</h3>
             <p>
-              顶部滑动栏提供<strong>标点符号、Emoji、数字与数学符号</strong>的快捷输入，补齐语音输入的短板，让用户不必为了输入一个标点或数字而切换键盘。
+              顶部滑动栏提供标点、Emoji、数字的快捷输入，方便用户使用，让用户不必为了输入一个标点或数字而切换键盘。
             </p>
           </article>
 
@@ -583,8 +584,8 @@
             <div class="pipeline-step">
               <span class="step-num">04</span>
               <div>
-                <h4>离线 FST 数字规整与 OpenCC 后处理</h4>
-                <p><code>nemo-itn-jni</code> 离线有限状态机将口语数字写为阿拉伯数字，配合 OpenCC 1.1.9 最长前缀匹配完成简繁与地区词汇转换。</p>
+                <h4>填充词净化、FST 数字规整与 OpenCC 后处理</h4>
+                <p>保守型口语不流利过滤器先行消除停顿词与口吃，随后交由 <code>nemo-itn-jni</code> 有限状态机规整阿拉伯数字，并通过 OpenCC 1.1.9 完成简繁转换。</p>
               </div>
             </div>
           </div>

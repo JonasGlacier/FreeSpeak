@@ -60,6 +60,9 @@
     <string name="mode_hold_short">按住說話</string>
 
     <string name="pref_vad_filter">語音偵測</string>
+    <string name="pref_remove_fillers">消除填充詞</string>
+    <string name="sub_remove_fillers_enable">自動消除停頓填充詞與口吃重複</string>
+    <string name="sub_remove_fillers_desc">在本機按保守策略濾除無實義嘅猶豫停頓詞（如「呃」「嗯」、uh、hmm、えーと、äh 等）同口吃造成嘅重複詞，寧可漏刪絕不誤刪。當模型內置嘅清理轉寫（Clean Mode）開啟時會自動跳過。</string>
     <string name="pref_download_mirror">下載來源</string>
     <string name="pref_performance">效能</string>
     <string name="pref_performance_summary">%1$d 執行緒 · %2$s</string>

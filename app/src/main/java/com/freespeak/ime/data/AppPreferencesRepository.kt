@@ -90,6 +90,7 @@ data class UserSettings(
     val spokenLanguageHint: String = "auto",
     val chineseOutputMode: ChineseOutputMode = ChineseOutputMode.SYSTEM,
     val itnEnabled: Boolean = true,
+    val removeFillerWordsEnabled: Boolean = true,
     val targetImeId: String = "",
     val imeColorScheme: ImeColorScheme = ImeColorScheme.DYNAMIC,
     /** Per-model option values: modelId -> (option key -> value). See ModelOptions. */
@@ -196,6 +197,7 @@ class AppPreferencesRepository(private val context: Context) {
                 ?: ImeColorScheme.DYNAMIC,
             modelOptions = decodeModelOptions(prefs[KEY_MODEL_OPTIONS]),
             itnEnabled = prefs[KEY_ITN_ENABLED] ?: true,
+            removeFillerWordsEnabled = prefs[KEY_REMOVE_FILLER_WORDS] ?: true,
         )
     }
 
@@ -287,6 +289,10 @@ class AppPreferencesRepository(private val context: Context) {
         context.dataStore.edit { it[KEY_ITN_ENABLED] = enabled }
     }
 
+    suspend fun setRemoveFillerWordsEnabled(enabled: Boolean) {
+        context.dataStore.edit { it[KEY_REMOVE_FILLER_WORDS] = enabled }
+    }
+
     suspend fun setModelOption(modelId: String, key: String, value: String) {
         if (modelId.isBlank()) return
         context.dataStore.edit { prefs ->
@@ -321,6 +327,7 @@ class AppPreferencesRepository(private val context: Context) {
 
         private val KEY_MODEL_OPTIONS = stringPreferencesKey("model_options")
         private val KEY_ITN_ENABLED = booleanPreferencesKey("itn_enabled")
+        private val KEY_REMOVE_FILLER_WORDS = booleanPreferencesKey("remove_filler_words_enabled")
         private val KEY_TARGET_IME_ID = stringPreferencesKey("target_ime_id")
         private val KEY_IME_COLOR_SCHEME = stringPreferencesKey("ime_color_scheme")
         private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")

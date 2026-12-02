@@ -607,6 +607,7 @@ class FreeSpeakInputMethodService : InputMethodService() {
                     rumbleFormatting = modelOpts.rumbleFormatting,
                     fluidCleanMode = modelOpts.fluidCleanMode,
                     itnEnabled = settingsSnapshot.itnEnabled,
+                    removeFillerWordsEnabled = settingsSnapshot.removeFillerWordsEnabled,
                     preferredLanguages = settingsSnapshot.preferredLanguages,
                 )
             )

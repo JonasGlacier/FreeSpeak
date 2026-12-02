@@ -63,6 +63,9 @@
     <string name="mode_hold_short">Hold to Talk</string>
 
     <string name="pref_vad_filter">Voice detection</string>
+    <string name="pref_remove_fillers">Remove filler words</string>
+    <string name="sub_remove_fillers_enable">Remove filler words &amp; stutters</string>
+    <string name="sub_remove_fillers_desc">Conservatively strips hesitation sounds (such as uh, hmm, 呃, 嗯, えーと, äh, euh) and stuttered repetitions offline while preserving natural speech. Automatically skipped when a model\'s built-in Clean Mode is active.</string>
 
     <string name="pref_download_mirror">Download Source</string>
 

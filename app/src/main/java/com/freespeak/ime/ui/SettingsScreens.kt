@@ -88,6 +88,7 @@ enum class SettingsSubPage {
     MODEL_CHOICE,
     CHINESE_OUTPUT,
     TEXT_NORMALIZATION,
+    REMOVE_FILLERS,
     RECORDING_MODE,
     COLOR_SCHEME,
     TARGET_IME,
@@ -260,6 +261,13 @@ internal fun SettingsScreen(
             },
             {
                 ValueRow(
+                    title = stringResource(R.string.pref_remove_fillers),
+                    value = stringResource(if (settings.removeFillerWordsEnabled) R.string.state_on else R.string.state_off),
+                    onClick = { onNavigate(SettingsSubPage.REMOVE_FILLERS) },
+                )
+            },
+            {
+                ValueRow(
                     title = stringResource(R.string.chinese_output_title),
                     value = stringResource(settings.chineseOutputMode.titleRes()),
                     onClick = { onNavigate(SettingsSubPage.CHINESE_OUTPUT) },
@@ -403,6 +411,37 @@ internal fun RecordingModeSubScreen(settings: UserSettings, onBack: () -> Unit, 
                     onClick = { onSelectMode(mode) },
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun RemoveFillersSubScreen(
+    settings: UserSettings,
+    onBack: () -> Unit,
+    onEnabledChange: (Boolean) -> Unit,
+) {
+    SubPageScaffold(stringResource(R.string.pref_remove_fillers), onBack) { padding ->
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+                .padding(top = 8.dp, bottom = 24.dp)
+        ) {
+            RowGroup(rows = listOf {
+                SwitchRow(
+                    stringResource(R.string.sub_remove_fillers_enable),
+                    settings.removeFillerWordsEnabled,
+                    onChange = onEnabledChange,
+                )
+            })
+            Text(
+                stringResource(R.string.sub_remove_fillers_desc),
+                Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }

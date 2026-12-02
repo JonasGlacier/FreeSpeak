@@ -33,7 +33,7 @@ FreeSpeak IME has modern compact ASR models. These models run on your phone, off
 - **Natural Punctuation & Code-Switching**: Powered by modern models, outputting punctuated text and handling mixed-language speech naturally.
 - **Speech Translation**: **Canary** series models natively support speech translation for over 30 European languages. `Qwen3-ASR-0.6B` also supports translation, simply set the language to the target language.
 - **Number Formatting**: Automatically formats spoken numbers, percentages, dates, times, currency and units across every ASR engine.
-- **Smart VAD Silence Filtering**: Built-in Silero VAD v5 filters leading/trailing dead air and compresses long silent pauses to prevent hallucinations and save CPU—without chopping your speech into fragmented segments.
+- **Smart VAD Silence Filtering**: Built-in Silero VAD v5 filters leading/trailing dead air and compresses long silent pauses to prevent hallucinations and save CPU.
 - **Multi-Mode Quick Input Bar & Clipboard Paste**: Scrollable top bar cycling across curated **Punctuation**, **Emoji**, and **Numbers & Math** modes, with automatic full/half-width punctuation switching, smart opening/closing paired punctuation toggling (e.g., `( )`, `< >`), and one-tap undoable clipboard paste.
 - **Lightweight by Design**:  Pure-voice native XML + Canvas IME panel for low UI overhead; model loading and inference costs vary by device. Automatic idle model unloading when the keyboard stays hidden, freeing memory in the background.
 

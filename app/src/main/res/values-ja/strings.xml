@@ -60,6 +60,9 @@
     <string name="mode_hold_short">長押しで話す</string>
 
     <string name="pref_vad_filter">音声検出</string>
+    <string name="pref_remove_fillers">フィラー除去</string>
+    <string name="sub_remove_fillers_enable">フィラーと言い淀みを自動除去</string>
+    <string name="sub_remove_fillers_desc">「えーと」「あのー」「uh」「hmm」「呃」などの無意味な言い淀みや言葉の重複を、誤削除を防ぐ控えめなルールでオフライン除去します。モデル内蔵のクリーンモードが有効な場合は自動的にスキップされます。</string>
     <string name="pref_download_mirror">ダウンロード元</string>
     <string name="pref_performance">パフォーマンス</string>
     <string name="pref_performance_summary">%1$d スレッド · %2$s</string>

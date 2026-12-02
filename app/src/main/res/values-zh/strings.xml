@@ -63,6 +63,9 @@
     <string name="mode_hold_short">按住说话</string>
 
     <string name="pref_vad_filter">语音检测</string>
+    <string name="pref_remove_fillers">消除填充词</string>
+    <string name="sub_remove_fillers_enable">自动消除停顿填充词与口吃重复</string>
+    <string name="sub_remove_fillers_desc">在本地按保守策略滤除无实义的犹豫停顿词（如「呃」「嗯」、uh、hmm、えーと、äh 等）及口吃造成的重复词，宁可漏删绝不误删。当模型自身的清理转写（Clean Mode）开启时将自动跳过。</string>
 
     <string name="pref_download_mirror">下载源</string>
 

@@ -99,7 +99,7 @@
               <div class="mono-label">Network Requests in IME</div>
             </div>
             <div class="telemetry-cell">
-              <div class="telemetry-val">9<span class="unit">MODELS</span></div>
+              <div class="telemetry-val">10<span class="unit">MODELS</span></div>
               <div class="mono-label">Curated On-Device Hub</div>
             </div>
             <div class="telemetry-cell">
@@ -134,11 +134,9 @@
     <!-- ======================== SPEC TICKER STRIP ======================== -->
     <div class="spec-strip">
       <div class="container spec-strip-inner">
-        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Zero Telemetry</strong> No Analytics SDKs</span>
-        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Zero Censorship</strong> Raw Unfiltered Output</span>
+        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>On-device ASR</strong> Free &amp; Private</span>
         <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>Silero VAD v5</strong> Dead-Air Silence Filter</span>
         <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>NeMo &amp; WeText ITN</strong> Spoken Digits</span>
-        <span class="spec-strip-item"><span class="spec-plus">+</span> <strong>OpenCC 1.1.9</strong> ZH / TW / HK Script</span>
       </div>
     </div>
 
@@ -230,17 +228,24 @@
             </div>
           </article>
 
-          <!-- Card 2: Uncensored & OpenCC -->
+          <!-- Card 2: Silero VAD v5 -->
           <article class="n-card span-5">
-            <div class="n-card-meta"><span>INTEGRITY // RAW TEXT</span><span>[SYS.02]</span></div>
-            <h3>Zero Censorship, Zero Telemetry</h3>
+            <div class="n-card-meta"><span>DSP // SILERO VAD V5</span><span>[SYS.02]</span></div>
+            <h3>Smart Silence Filtering</h3>
             <p>
-              No word blacklists, content moderation, crash uploads, or usage tracking. Your voice typing keyboard won't compromise your privacy.
+              On-device Silero VAD v5 trims leading/trailing dead air and compresses long pauses to eliminate whisper/LLM silence hallucinations and save CPU cycles.
             </p>
             <div class="bento-visual">
-              <div class="itn-demo-list">
-                <div class="itn-row"><span class="itn-spoken">TELEMETRY_EVENTS</span><span class="itn-out">0 SENT</span></div>
-                <div class="itn-row"><span class="itn-spoken">WORD_FILTER_RULES</span><span class="itn-out">NONE</span></div>
+              <div class="vad-bars" aria-hidden="true">
+                <span class="trimmed"></span><span class="trimmed"></span><span class="trimmed"></span>
+                <span class="speech" style="height: 45%"></span><span class="speech" style="height: 85%"></span><span class="speech" style="height: 100%"></span><span class="speech" style="height: 62%"></span><span class="speech" style="height: 78%"></span>
+                <span class="trimmed"></span><span class="trimmed"></span>
+                <span class="speech" style="height: 55%"></span><span class="speech" style="height: 92%"></span><span class="speech" style="height: 70%"></span><span class="speech" style="height: 42%"></span>
+                <span class="trimmed"></span><span class="trimmed"></span>
+              </div>
+              <div class="mono-label vad-legend">
+                <span>WHITE: KEPT SPEECH</span>
+                <span style="color: var(--nothing-red);">RED: TRIMMED DEAD AIR</span>
               </div>
             </div>
           </article>
@@ -261,24 +266,18 @@
             </div>
           </article>
 
-          <!-- Card 4: Silero VAD v5 -->
+          <!-- Card 4: Filler & Stutter Removal -->
           <article class="n-card span-6">
-            <div class="n-card-meta"><span>DSP // SILERO VAD V5</span><span>[SYS.04]</span></div>
-            <h3>Smart Silence Filtering</h3>
+            <div class="n-card-meta"><span>CLEANUP // DISFLUENCY FILTER</span><span>[SYS.04]</span></div>
+            <h3>Conservative Filler &amp; Stutter Removal</h3>
             <p>
-              On-device Silero VAD v5 trims leading/trailing dead air and compresses long pauses to eliminate whisper/LLM silence hallucinations and save CPU cycles—without chopping sentences into broken fragments.
+              Strips hesitation sounds (<code>uh</code>, <code>hmm</code>, <code>呃</code>, <code>嗯</code>, <code>えーと</code>, <code>äh</code>, <code>euh</code>) and stuttered repetitions across <em>every</em> ASR engine before ITN runs. Built around no false deletions.
             </p>
             <div class="bento-visual">
-              <div class="vad-bars" aria-hidden="true">
-                <span class="trimmed"></span><span class="trimmed"></span><span class="trimmed"></span>
-                <span class="speech" style="height: 45%"></span><span class="speech" style="height: 85%"></span><span class="speech" style="height: 100%"></span><span class="speech" style="height: 62%"></span><span class="speech" style="height: 78%"></span>
-                <span class="trimmed"></span><span class="trimmed"></span>
-                <span class="speech" style="height: 55%"></span><span class="speech" style="height: 92%"></span><span class="speech" style="height: 70%"></span><span class="speech" style="height: 42%"></span>
-                <span class="trimmed"></span><span class="trimmed"></span>
-              </div>
-              <div class="mono-label vad-legend">
-                <span>WHITE: KEPT SPEECH</span>
-                <span style="color: var(--nothing-red);">RED: TRIMMED DEAD AIR</span>
+              <div class="itn-demo-list">
+                <div class="itn-row"><span class="itn-spoken">"Uh, I, uh, I think so."</span><span class="itn-out">→ I think so.</span></div>
+                <div class="itn-row"><span class="itn-spoken">"Um, twenty, uh, five dollars"</span><span class="itn-out">→ $25</span></div>
+                <div class="itn-row"><span class="itn-spoken">"Äh, um 8 Uhr."</span><span class="itn-out">→ Um 8 Uhr.</span></div>
               </div>
             </div>
           </article>
@@ -408,9 +407,9 @@
                 The lightest and fastest English-only choice. NVIDIA's compact 110M FastConformer hybrid model quantized to 4-bit GGUF with minimal RAM usage.
               </p>
               <div class="model-tags">
-                <span class="m-tag highlight">Low RAM</span>
+                <span class="m-tag highlight">Fast</span>
                 <span class="m-tag">English</span>
-                <span class="m-tag">Fast</span>
+                <span class="m-tag">Low RAM</span>
               </div>
             </div>
             <div class="model-specs">
@@ -574,8 +573,8 @@
             <div class="pipeline-step">
               <span class="step-num">04</span>
               <div>
-                <h4>Offline FST ITN &amp; OpenCC Post-Processor</h4>
-                <p><code>nemo-itn-jni</code> finite-state transducers normalize numbers, dates, and currency; longest-prefix OpenCC 1.1.9 handles ZH / TW / HK scripts before commit.</p>
+                <h4>Disfluency Filter, FST ITN &amp; OpenCC</h4>
+                <p>Conservative filler &amp; stutter cleanup runs ahead of <code>nemo-itn-jni</code> finite-state number normalization and OpenCC 1.1.9 ZH / TW / HK script conversion.</p>
               </div>
             </div>
           </div>

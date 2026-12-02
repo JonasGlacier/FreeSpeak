@@ -60,6 +60,9 @@
     <string name="mode_hold_short">길게 눌러 말하기</string>
 
     <string name="pref_vad_filter">음성 감지</string>
+    <string name="pref_remove_fillers">추임새 제거</string>
+    <string name="sub_remove_fillers_enable">추임새 및 말더듬 자동 제거</string>
+    <string name="sub_remove_fillers_desc">자연스러운 발화는 보존하면서 uh, hmm, 呃, えーと 등 불필요한 망설임 소리와 말더듬으로 인한 반복어를 오프라인에서 보수적으로 제거합니다. 모델 자체 클린 모드가 켜져 있으면 자동으로 건너뜁니다.</string>
     <string name="pref_download_mirror">다운로드 소스</string>
     <string name="pref_performance">성능</string>
     <string name="pref_performance_summary">%1$d 스레드 · %2$s</string>

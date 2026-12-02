@@ -9,6 +9,7 @@ import com.freespeak.ime.engine.qwen3asr.Qwen3AsrEngine
 import com.freespeak.ime.model.EngineType
 import com.freespeak.ime.model.ModelManifest
 import com.freespeak.ime.model.ModelRepository
+import com.freespeak.ime.text.DisfluencyFilter
 import com.freespeak.ime.text.OpenCcConverter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -119,19 +120,26 @@ class EngineManager(
                         val source = com.freespeak.ime.model.CanaryLanguages.source(manifest, effectiveOptions.language)
                         com.freespeak.ime.model.CanaryLanguages.target(manifest, source, effectiveOptions.targetLanguage)
                     } else explicitLanguageHint ?: result.detectedLanguage ?: effectiveOptions.language
+                    val cleanedText = if (effectiveOptions.removeFillerWordsEnabled && !effectiveOptions.fluidCleanMode) {
+                        DisfluencyFilter.clean(
+                            text = result.text,
+                            language = outputLanguage,
+                            preferredLanguages = effectiveOptions.preferredLanguages,
+                        )
+                    } else result.text
                     val itnLanguage = com.freespeak.ime.itn.resolveItnLanguage(
                         target = effectiveOptions.targetLanguage.takeIf {
                             manifest.engineType == EngineType.CANARY_ONNX || manifest.engineType == EngineType.CANARY_GGUF
                         },
                         detected = outputLanguage,
                         source = effectiveOptions.language,
-                        text = result.text,
+                        text = cleanedText,
                         preferredLanguages = effectiveOptions.preferredLanguages,
                     )
                     val skipForNativeRumbleDigits = effectiveOptions.rumbleFormatting?.digits == true
                     val text = if (effectiveOptions.itnEnabled && !skipForNativeRumbleDigits) {
-                        itnProcessor?.normalize(result.text, itnLanguage) ?: result.text
-                    } else result.text
+                        itnProcessor?.normalize(cleanedText, itnLanguage) ?: cleanedText
+                    } else cleanedText
                     result.copy(text = chineseConverter.convert(
                         text, effectiveOptions.chineseOutputMode,
                         outputLanguage,
