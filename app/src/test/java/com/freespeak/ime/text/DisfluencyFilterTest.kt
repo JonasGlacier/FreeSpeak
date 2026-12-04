@@ -275,6 +275,11 @@ class DisfluencyFilterTest {
         assertEquals("我想问一下这个问题。", DisfluencyFilter.clean("我，呃，我想问一下这个问题。", "zh"))
         assertEquals("我想问一下。", DisfluencyFilter.clean("我我想问一下。", "zh"))
         assertEquals("今天我想去。", DisfluencyFilter.clean("今天我我我想去。", "zh"))
+        assertEquals("这个皮包你还想不想买了？", DisfluencyFilter.clean("这个皮包你还还还还还想不想买了？", "zh"))
+        assertEquals("这个皮包你还想不想买了？", DisfluencyFilter.clean("这个皮包你还，还，还，还想不想买了？", "zh"))
+        assertEquals("你怎么还没来？", DisfluencyFilter.clean("你怎怎怎么还没来？", "zh"))
+        assertEquals("这个不太好吧。", DisfluencyFilter.clean("这个不不不太好吧。", "zh"))
+        assertEquals("我想问一下。", DisfluencyFilter.clean("我想问一下我想问一下。", "zh"))
         assertEquals("这个怎么弄？", DisfluencyFilter.clean("这这个怎么弄？", "zh"))
         assertEquals("这个方案很好。", DisfluencyFilter.clean("这个，这个方案很好。", "zh"))
         assertEquals("我觉得这个方案很好。", DisfluencyFilter.clean("我觉得，我觉得这个方案很好。", "zh"))
@@ -295,6 +300,12 @@ class DisfluencyFilterTest {
         assertEquals("在，在家呢！", DisfluencyFilter.clean("在，在家呢！", "zh"))
         assertEquals("对对对，好好好，不不不，哈哈哈！",
             DisfluencyFilter.clean("对对对，好好好，不不不，哈哈哈！", "zh"))
+        assertEquals("好，好，好，我知道了。",
+            DisfluencyFilter.clean("好，好，好，我知道了。", "zh"))
+        assertEquals("谢谢谢老师，天天天蓝。",
+            DisfluencyFilter.clean("谢谢谢老师，天天天蓝。", "zh"))
+        assertEquals("不好意思不好意思。",
+            DisfluencyFilter.clean("不好意思不好意思。", "zh"))
         assertEquals("谢谢，谢谢。可以，可以。",
             DisfluencyFilter.clean("谢谢，谢谢。可以，可以。", "zh"))
         assertEquals("はい、はい、いろいろあります。",

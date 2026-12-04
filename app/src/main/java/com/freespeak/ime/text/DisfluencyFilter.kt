@@ -151,7 +151,26 @@ object DisfluencyFilter {
         '点', '點',
     )
 
-    private val CJK_LAUGH_CHARS = setOf('哈', '呵', '嘿', '嘻', '呜', '嗚', '哇', '啦', '啪', '咚', '喵', '汪')
+    private val CJK_LAUGH_CHARS = setOf(
+        '哈', '呵', '嘿', '嘻', '呜', '嗚', '哇', '啦', '啪', '咚', '嘟', '叮',
+        '喵', '汪', '咩', '呱', '嗡', '轰', '轟', '哗', '嘩', '哒', '噠', '突',
+        '呼', '咻', '嗖', '啧', '嘖', '哟', '喲', '哎', '喂', '哦', '噢', '啊', '嗯',
+        '略', '咕', '吱', '沙', '隆', '砰', '嘭', '咔', '嚓', '唰',
+    )
+
+    // Characters commonly spoken 3+ times as standalone emphatic clauses ("对对对，...", "好好好！", "不不不，...", "买买买！").
+    private val CJK_STANDALONE_EMPHATIC_CHARS = setOf(
+        '好', '对', '對', '是', '行', '不', '别', '別', '来', '來', '走', '快',
+        '买', '買', '冲', '沖', '牛', '棒', '赞', '讚', '妙', '等', '干', '幹',
+        '上', '退', '撤', '跑', '要', '去', '给', '給', '有', '让', '讓',
+        '看', '听', '聽', '说', '說', '吃', '喝', '滚', '滾', '停', '慢', '稳', '穩',
+        '高', '强', '強', '真', '帅', '帥', '美', '香', '爽', '痛', '疼', '惨', '慘', '错', '錯', '难', '難', '贵', '貴',
+    )
+
+    // Characters whose legitimate AA reduplication can precede an identical morpheme ("谢谢谢老师", "天天天蓝", "哥哥哥俩").
+    private val CJK_LEXICAL_AA_OVERLAP_CHARS = setOf(
+        '谢', '謝', '天', '哥', '姐', '弟', '妹', '爸', '妈', '媽', '爷', '爺', '奶', '叔', '婶', '嬸', '舅', '姑', '姨', '星', '宝', '寶',
+    )
 
     private val PAUSE_PUNCT = setOf(',', '，', '、', '—', '–')
     private val SENTENCE_END_PUNCT = setOf('.', '。', '!', '！', '?', '？', ';', '；', '\n', '\r')
@@ -159,16 +178,11 @@ object DisfluencyFilter {
     private val OPEN_QUOTES = setOf('"', '\'', '“', '‘', '「', '『', '«', '‹')
     private val CLOSE_QUOTES = setOf('"', '\'', '”', '’', '」', '』', '»', '›')
 
-    // Clause-initial unpunctuated pronoun/demonstrative stutter: e.g. "我我想" -> "我想", "这这个" -> "这个", "那那那个" -> "那个"
+    // Clause-initial unpunctuated 2x pronoun/demonstrative stutter: e.g. "我我想" -> "我想", "这这个" -> "这个"
     private val CJK_CLAUSE_START_PRONOUN_STUTTER = Regex(
         "(?<=^|[，,、。！？.!?;；:：\\n$GAP$CAP_NEXT\\s])" +
-            "(我{2,}|你{2,}|您{2,}|他{2,}|她{2,}|它{2,}|这{2,}|這{2,}|那{3,})" +
+            "(我{2,}|你{2,}|您{2,}|他{2,}|她{2,}|它{2,}|这{2,}|這{2,})" +
             "(?=[\\p{IsHan}])"
-    )
-
-    // Mid-clause 3+ pronoun/demonstrative stutter anywhere: e.g. "今天我我我想去" -> "今天我想去"
-    private val CJK_TRIPLE_PRONOUN_STUTTER = Regex(
-        "(我{3,}|你{3,}|您{3,}|他{3,}|她{3,}|它{3,}|这{3,}|這{3,}|那{3,}|就{3,}|的{3,})"
     )
 
     fun clean(
@@ -725,18 +739,102 @@ object DisfluencyFilter {
         // 1. Stutter across a removed filler GAP: e.g. "我<GAP>我想" -> "我想", "我觉得，<GAP>我觉得" -> "我觉得"
         text = collapseCjkAcrossGap(text)
 
-        // 2. Clause-initial unpunctuated pronoun/demonstrative stutter: "我我想" -> "我想", "这这个" -> "这个"
+        // 2. Unpunctuated 3+ identical Han characters anywhere ("你还还还还还想" -> "你还想"),
+        //    plus clause-initial 2x pronoun/demonstrative stutter ("我我想" -> "我想", "这这个" -> "这个").
+        text = collapseTripleOrMoreHanCharStutter(text)
         text = CJK_CLAUSE_START_PRONOUN_STUTTER.replace(text) { it.value.first().toString() }
-        text = CJK_TRIPLE_PRONOUN_STUTTER.replace(text) { it.value.first().toString() }
 
-        // 3. Comma-separated clause-initial CJK stutter followed by continuation:
-        //    e.g. "我，我想问" -> "我想问", "我觉得，我觉得可以" -> "我觉得可以", "これは、これは何ですか" -> "これは何ですか"
+        // 3. 3+ comma/space-separated identical CJK stutters anywhere ("你还，还，还想" -> "你还想"),
+        //    plus 2x comma/space-separated clause-initial CJK stutters ("我，我想问" -> "我想问", "我觉得，我觉得可以" -> "我觉得可以").
+        text = collapseTripleSeparatedCjkStutter(text)
         text = collapseCommaSeparatedCjkStutter(text)
 
-        // 4. Unpunctuated 3..6 Han-character phrase stutter followed by continuation:
-        //    e.g. "我觉得我觉得这个很好" -> "我觉得这个很好" (never touches 2-char ABAB like "商量商量")
+        // 4. Unpunctuated 3..6 Han-character phrase stutter ("我觉得我觉得这个很好" -> "我觉得这个很好",
+        //    never touches 2-char ABAB verb reduplication like "商量商量").
         text = collapseUnpunctuatedHanPhraseStutter(text)
 
+        return text
+    }
+
+    private fun collapseTripleOrMoreHanCharStutter(input: String): String {
+        val sb = StringBuilder(input.length)
+        var i = 0
+        while (i < input.length) {
+            val ch = input[i]
+            if (!isHanChar(ch)) {
+                sb.append(ch)
+                i++
+                continue
+            }
+            var end = i + 1
+            while (end < input.length && input[end] == ch) end++
+            val runLen = end - i
+            if (runLen >= 3) {
+                val isStandaloneClause = isAtClauseStart(input, i) && (end >= input.length || !isCjkChar(input[end]))
+                val protect = ch in CJK_NUMERAL_CHARS ||
+                    ch in CJK_LAUGH_CHARS ||
+                    (ch in CJK_STANDALONE_EMPHATIC_CHARS && isStandaloneClause) ||
+                    (runLen == 3 && ch in CJK_LEXICAL_AA_OVERLAP_CHARS)
+                if (protect) {
+                    sb.append(input, i, end)
+                } else {
+                    sb.append(ch)
+                }
+            } else {
+                sb.append(input, i, end)
+            }
+            i = end
+        }
+        return sb.toString()
+    }
+
+    private fun collapseTripleSeparatedCjkStutter(input: String): String {
+        var text = input
+        val sepSet = setOf('，', ',', '、', ' ')
+        while (true) {
+            var changed = false
+            outer@ for (i in text.indices) {
+                if (!isCjkChar(text[i])) continue
+                for (len in 4 downTo 1) {
+                    if (i + len > text.length) continue
+                    val unit = text.substring(i, i + len)
+                    if (!unit.all { isCjkChar(it) }) continue
+                    if (unit.all { it in CJK_NUMERAL_CHARS } || unit.all { it in CJK_LAUGH_CHARS }) continue
+
+                    var count = 1
+                    var cursor = i + len
+                    var lastUnitEnd = cursor
+                    while (cursor < text.length) {
+                        val sepStart = cursor
+                        var pauseCount = 0
+                        while (cursor < text.length && (text[cursor] in sepSet || text[cursor] == GAP || text[cursor] == CAP_NEXT)) {
+                            if (text[cursor] in PAUSE_PUNCT) pauseCount++
+                            cursor++
+                        }
+                        if (cursor == sepStart || pauseCount > 1) break
+                        if (cursor + len <= text.length && text.regionMatches(cursor, unit, 0, len)) {
+                            count++
+                            cursor += len
+                            lastUnitEnd = cursor
+                        } else {
+                            break
+                        }
+                    }
+
+                    if (count >= 3) {
+                        val isStandaloneEmphatic = isAtClauseStart(text, i) &&
+                            (lastUnitEnd >= text.length || !isCjkChar(text[lastUnitEnd])) &&
+                            ((len == 1 && unit[0] in CJK_STANDALONE_EMPHATIC_CHARS) || unit in CJK_PROTECTED_REPEAT_PHRASES)
+                        if (!isStandaloneEmphatic) {
+                            text = text.substring(0, i + len) + text.substring(lastUnitEnd)
+                            changed = true
+                            break@outer
+                        }
+                    }
+                }
+            }
+            if (!changed) break
+        }
         return text
     }
 
@@ -766,7 +864,7 @@ object DisfluencyFilter {
                     val rightSub = text.substring(rightStart, rightStart + len)
                     if (leftSub == rightSub &&
                         leftSub.all { isCjkChar(it) } &&
-                        leftSub.none { it in CJK_NUMERAL_CHARS } &&
+                        !leftSub.all { it in CJK_NUMERAL_CHARS } &&
                         !leftSub.all { it in CJK_LAUGH_CHARS }
                     ) {
                         matchedLen = len
@@ -788,7 +886,7 @@ object DisfluencyFilter {
 
     private fun collapseCommaSeparatedCjkStutter(input: String): String {
         var text = input
-        val commaSet = setOf('，', ',', '、')
+        val commaSet = setOf('，', ',', '、', ' ')
         while (true) {
             var changed = false
             for (commaIdx in text.indices) {
@@ -809,7 +907,7 @@ object DisfluencyFilter {
                     val sub = text.substring(leftStart, commaIdx)
                     if (sub != text.substring(rightStart, rightStart + len)) continue
                     if (!sub.all { isCjkChar(it) }) continue
-                    if (sub.any { it in CJK_NUMERAL_CHARS } || sub.all { it in CJK_LAUGH_CHARS }) continue
+                    if (sub.all { it in CJK_NUMERAL_CHARS } || sub.all { it in CJK_LAUGH_CHARS }) continue
 
                     // Require immediate CJK continuation in the same clause after the second copy
                     val afterSecond = rightStart + len
@@ -849,13 +947,12 @@ object DisfluencyFilter {
                 }
                 var matchedLen = 0
                 for (len in 6 downTo 3) {
-                    if (i + len * 2 >= text.length) continue // strictly `<` so at least 1 char follows!
+                    if (i + len * 2 > text.length) continue
                     val a = text.substring(i, i + len)
                     val b = text.substring(i + len, i + len * 2)
                     if (a != b) continue
                     if (!a.all { isHanChar(it) }) continue
-                    if (!isCjkChar(text[i + len * 2])) continue
-                    if (a.any { it in CJK_NUMERAL_CHARS } || a in CJK_PROTECTED_REPEAT_PHRASES) continue
+                    if (a.all { it in CJK_NUMERAL_CHARS } || a in CJK_PROTECTED_REPEAT_PHRASES) continue
                     // Skip onomatopoeic / reduplicated patterns like "哗啦啦"
                     if ((0 until a.length - 1).any { k -> a[k] == a[k + 1] }) continue
 
